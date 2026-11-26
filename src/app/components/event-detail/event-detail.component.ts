@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
@@ -17,9 +17,9 @@ import { BookingFormComponent } from '../booking-form/booking-form.component';
   templateUrl: './event-detail.component.html'
 })
 export class EventDetailComponent implements OnInit, OnDestroy {
-  event: EventItem | null = null;
-  loading = true;
-  submitting = false;
+  event = signal<EventItem | null>(null);
+  loading = signal(true);
+  submitting = signal(false);
 
   constructor(
     private route: ActivatedRoute,
@@ -33,11 +33,11 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     if (id) {
       this.eventService.getEventById(id).subscribe({
         next: (data) => {
-          this.event = data;
-          this.loading = false;
+          this.event.set(data);
+          this.loading.set(false);
         },
         error: () => {
-          this.loading = false;
+          this.loading.set(false);
         }
       });
     }
@@ -52,34 +52,35 @@ export class EventDetailComponent implements OnInit, OnDestroy {
   }
 
   onBookingSubmitted(customer: { name: string; email: string; phone: string }): void {
-    if (!this.event) return;
-    this.submitting = true;
+    const currentEvent = this.event();
+    if (!currentEvent) return;
+    this.submitting.set(true);
     const seats = this.bookingService.selectedSeats();
-    const updatedBookedSeats = [...this.event.bookedSeats, ...seats];
+    const updatedBookedSeats = [...currentEvent.bookedSeats, ...seats];
 
     const reservation: Reservation = {
-      eventId: this.event.id,
-      eventTitle: this.event.title,
-      eventDate: this.event.date,
+      eventId: currentEvent.id,
+      eventTitle: currentEvent.title,
+      eventDate: currentEvent.date,
       customerName: customer.name,
       customerEmail: customer.email,
       customerPhone: customer.phone,
       seats,
-      totalPrice: seats.length * this.event.price,
+      totalPrice: seats.length * currentEvent.price,
       createdAt: new Date().toISOString().split('T')[0]
     };
 
     this.eventService
       .createReservation(reservation)
-      .pipe(switchMap(() => this.eventService.updateEventSeats(this.event!.id, updatedBookedSeats)))
+      .pipe(switchMap(() => this.eventService.updateEventSeats(currentEvent.id, updatedBookedSeats)))
       .subscribe({
         next: () => {
           this.bookingService.clearSeats();
-          this.submitting = false;
+          this.submitting.set(false);
           this.router.navigate(['/my-tickets']);
         },
         error: () => {
-          this.submitting = false;
+          this.submitting.set(false);
         }
       });
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Reservation } from '../../models/reservation.model';
@@ -13,8 +13,8 @@ import { CurrencyTndPipe } from '../../pipes/currency-tnd.pipe';
   templateUrl: './my-tickets.component.html'
 })
 export class MyTicketsComponent implements OnInit {
-  reservations: Reservation[] = [];
-  loading = true;
+  reservations = signal<Reservation[]>([]);
+  loading = signal(true);
 
   constructor(private eventService: EventService, private bookingService: BookingService) {}
 
@@ -25,12 +25,12 @@ export class MyTicketsComponent implements OnInit {
   loadReservations(): void {
     this.eventService.getReservations().subscribe({
       next: (data) => {
-        this.reservations = data;
+        this.reservations.set(data);
         this.bookingService.setReservationCount(data.length);
-        this.loading = false;
+        this.loading.set(false);
       },
       error: () => {
-        this.loading = false;
+        this.loading.set(false);
       }
     });
   }
@@ -39,8 +39,9 @@ export class MyTicketsComponent implements OnInit {
     if (!id) return;
     this.eventService.deleteReservation(id).subscribe({
       next: () => {
-        this.reservations = this.reservations.filter((r) => r.id !== id);
-        this.bookingService.setReservationCount(this.reservations.length);
+        const updated = this.reservations().filter((r) => r.id !== id);
+        this.reservations.set(updated);
+        this.bookingService.setReservationCount(updated.length);
       }
     });
   }

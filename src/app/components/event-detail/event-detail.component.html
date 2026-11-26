@@ -3,24 +3,25 @@
     &larr; Retour aux événements
   </a>
 
-  @if (loading) {
+  @if (loading()) {
     <p class="text-center text-slate-500 py-12">Chargement...</p>
-  } @else if (!event) {
+  } @else if (!event()) {
     <p class="text-center text-red-600 py-12">Événement introuvable.</p>
   } @else {
+    @let ev = event()!;
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm mb-8">
       <div class="md:flex">
-        <img [src]="event.image" [alt]="event.title" class="md:w-80 h-56 md:h-auto object-cover" />
+        <img [src]="ev.image" [alt]="ev.title" class="md:w-80 h-56 md:h-auto object-cover" />
         <div class="p-6 flex-1">
           <span class="bg-indigo-100 text-indigo-700 text-xs font-semibold px-2.5 py-1 rounded-full">
-            {{ event.category }}
+            {{ ev.category }}
           </span>
-          <h1 class="text-2xl font-bold text-slate-900 mt-3">{{ event.title }}</h1>
-          <p class="text-slate-600 text-sm mt-2">{{ event.description }}</p>
+          <h1 class="text-2xl font-bold text-slate-900 mt-3">{{ ev.title }}</h1>
+          <p class="text-slate-600 text-sm mt-2">{{ ev.description }}</p>
           <div class="mt-4 text-sm text-slate-700 space-y-1">
-            <p><span class="font-semibold">Lieu :</span> {{ event.venue }}</p>
-            <p><span class="font-semibold">Date :</span> {{ event.date | date: 'dd/MM/yyyy' }} à {{ event.time }}</p>
-            <p><span class="font-semibold">Prix unitaire :</span> {{ event.price | currencyTnd }}</p>
+            <p><span class="font-semibold">Lieu :</span> {{ ev.venue }}</p>
+            <p><span class="font-semibold">Date :</span> {{ ev.date | date: 'dd/MM/yyyy' }} à {{ ev.time }}</p>
+            <p><span class="font-semibold">Prix unitaire :</span> {{ ev.price | currencyTnd }}</p>
           </div>
         </div>
       </div>
@@ -28,14 +29,14 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <app-seat-map
-        [bookedSeats]="event.bookedSeats"
+        [bookedSeats]="ev.bookedSeats"
         [selectedSeats]="bookingService.selectedSeats()"
         (seatToggled)="onSeatToggled($event)"
       />
       <app-booking-form
         [selectedSeats]="bookingService.selectedSeats()"
-        [pricePerSeat]="event.price"
-        [submitting]="submitting"
+        [pricePerSeat]="ev.price"
+        [submitting]="submitting()"
         (bookingSubmitted)="onBookingSubmitted($event)"
       />
     </div>

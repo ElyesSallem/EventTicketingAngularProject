@@ -1,9 +1,9 @@
 <div class="max-w-4xl mx-auto px-4 py-8">
   <h1 class="text-3xl font-bold text-slate-900 mb-6">Mes Billets</h1>
 
-  @if (loading) {
+  @if (loading()) {
     <p class="text-slate-500">Chargement de vos réservations...</p>
-  } @else if (reservations.length === 0) {
+  } @else if (reservations().length === 0) {
     <div class="bg-white p-8 rounded-xl border border-slate-200 text-center">
       <p class="text-slate-500 mb-4">Vous n'avez aucune réservation pour le moment.</p>
       <a routerLink="/events" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700">
@@ -12,7 +12,7 @@
     </div>
   } @else {
     <div class="space-y-4">
-      @for (res of reservations; track res.id) {
+      @for (res of reservations(); track res.id) {
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h3 class="text-lg font-bold text-slate-900">{{ res.eventTitle }}</h3>

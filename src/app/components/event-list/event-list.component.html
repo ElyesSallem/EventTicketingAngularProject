@@ -23,11 +23,11 @@
     </div>
   </div>
 
-  @if (loading) {
+  @if (loading()) {
     <p class="text-center text-slate-500 py-12">Chargement des événements...</p>
-  } @else if (error) {
+  } @else if (error()) {
     <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-      {{ error }}
+      {{ error() }}
     </div>
   } @else if (filteredEvents.length === 0) {
     <p class="text-center text-slate-500 py-12">Aucun événement trouvé.</p>
