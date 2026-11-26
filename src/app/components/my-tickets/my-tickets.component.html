@@ -1,7 +1,12 @@
-<div class="max-w-4xl mx-auto px-4 py-8">
-  <div class="mb-6">
-    <h1 class="text-3xl font-extrabold text-slate-900">Mes Billets</h1>
-    <p class="text-sm text-slate-500 mt-1">Consultez ou annulez vos réservations confirmées.</p>
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-2xl p-6 md:p-8 text-white shadow-lg mb-8">
+    <span class="text-xs font-semibold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">
+      Espace personnel
+    </span>
+    <h1 class="text-3xl md:text-4xl font-extrabold mt-3 tracking-tight">Mes Billets</h1>
+    <p class="text-indigo-100 text-sm mt-1.5">
+      Retrouvez toutes vos réservations confirmées et gérez vos places.
+    </p>
   </div>
 
   @if (loading()) {
@@ -9,7 +14,7 @@
       <div class="inline-block w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
       <p class="text-sm">Chargement de vos réservations...</p>
     </div>
-  } @else if (reservations().length === 0) {
+  } @else if (tickets().length === 0) {
     <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center shadow-sm">
       <p class="text-slate-500 mb-5">Vous n'avez aucune réservation pour le moment.</p>
       <a
@@ -20,37 +25,13 @@
       </a>
     </div>
   } @else {
-    <div class="space-y-4">
-      @for (res of reservations(); track res.id) {
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 border-l-4 border-l-indigo-600 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h3 class="text-lg font-bold text-slate-900">{{ res.eventTitle }}</h3>
-            <div class="flex flex-wrap items-center gap-2 mt-1.5 text-sm text-slate-500">
-              <span>{{ res.eventDate | date: 'dd/MM/yyyy' }}</span>
-              <span>&bull;</span>
-              <span class="flex gap-1">
-                @for (seat of res.seats; track seat) {
-                  <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded-md">
-                    {{ seat }}
-                  </span>
-                }
-              </span>
-            </div>
-            <p class="text-xs text-slate-400 mt-2">
-              Réservé par {{ res.customerName }} ({{ res.customerEmail }})
-            </p>
-          </div>
-
-          <div class="flex items-center gap-4">
-            <span class="text-xl font-extrabold text-indigo-600">{{ res.totalPrice | currencyTnd }}</span>
-            <button
-              (click)="cancelReservation(res.id)"
-              class="text-sm font-medium text-red-600 hover:bg-red-50 border border-red-200 px-3.5 py-2 rounded-xl transition cursor-pointer"
-            >
-              Annuler
-            </button>
-          </div>
-        </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (ticket of tickets(); track ticket.reservation.id) {
+        <app-event-card
+          [event]="ticket.event"
+          [reservation]="ticket.reservation"
+          (cancelTicket)="cancelReservation($event)"
+        />
       }
     </div>
   }

@@ -1,19 +1,25 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { EventItem } from '../../models/event.model';
 import { Reservation } from '../../models/reservation.model';
 import { EventService } from '../../services/event.service';
 import { BookingService } from '../../services/booking.service';
-import { CurrencyTndPipe } from '../../pipes/currency-tnd.pipe';
+import { EventCardComponent } from '../event-card/event-card.component';
+
+interface TicketView {
+  reservation: Reservation;
+  event: EventItem;
+}
 
 @Component({
   selector: 'app-my-tickets',
   standalone: true,
-  imports: [DatePipe, RouterLink, CurrencyTndPipe],
+  imports: [RouterLink, EventCardComponent],
   templateUrl: './my-tickets.component.html'
 })
 export class MyTicketsComponent implements OnInit {
-  reservations = signal<Reservation[]>([]);
+  tickets = signal<TicketView[]>([]);
   loading = signal(true);
 
   constructor(private eventService: EventService, private bookingService: BookingService) {}
@@ -23,10 +29,31 @@ export class MyTicketsComponent implements OnInit {
   }
 
   loadReservations(): void {
-    this.eventService.getReservations().subscribe({
-      next: (data) => {
-        this.reservations.set(data);
-        this.bookingService.setReservationCount(data.length);
+    forkJoin({
+      reservations: this.eventService.getReservations(),
+      events: this.eventService.getEvents()
+    }).subscribe({
+      next: ({ reservations, events }) => {
+        const mapped = reservations.map((res) => {
+          const matchedEvent = events.find((e) => e.id === res.eventId);
+          const fallbackEvent: EventItem = {
+            id: res.eventId,
+            title: res.eventTitle,
+            category: 'Concert',
+            date: res.eventDate,
+            time: '',
+            venue: 'Tunisie',
+            price: res.totalPrice,
+            totalSeats: 24,
+            bookedSeats: res.seats,
+            image: 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=800&q=80',
+            description: ''
+          };
+          return { reservation: res, event: matchedEvent ?? fallbackEvent };
+        });
+
+        this.tickets.set(mapped);
+        this.bookingService.setReservationCount(mapped.length);
         this.loading.set(false);
       },
       error: () => {
@@ -35,12 +62,11 @@ export class MyTicketsComponent implements OnInit {
     });
   }
 
-  cancelReservation(id: string | undefined): void {
-    if (!id) return;
+  cancelReservation(id: string): void {
     this.eventService.deleteReservation(id).subscribe({
       next: () => {
-        const updated = this.reservations().filter((r) => r.id !== id);
-        this.reservations.set(updated);
+        const updated = this.tickets().filter((t) => t.reservation.id !== id);
+        this.tickets.set(updated);
         this.bookingService.setReservationCount(updated.length);
       }
     });
