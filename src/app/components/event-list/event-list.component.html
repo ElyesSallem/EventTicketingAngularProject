@@ -1,0 +1,41 @@
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Événements à venir</h1>
+      <p class="text-slate-500 text-sm mt-1">Choisissez un événement et réservez vos places en ligne.</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Rechercher..."
+        class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+      />
+      <select
+        [(ngModel)]="selectedCategory"
+        class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+      >
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (loading) {
+    <p class="text-center text-slate-500 py-12">Chargement des événements...</p>
+  } @else if (error) {
+    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+      {{ error }}
+    </div>
+  } @else if (filteredEvents.length === 0) {
+    <p class="text-center text-slate-500 py-12">Aucun événement trouvé.</p>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (event of filteredEvents; track event.id) {
+        <app-event-card [event]="event" (selectEvent)="goToEvent($event)" />
+      }
+    </div>
+  }
+</div>

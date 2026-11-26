@@ -1,0 +1,30 @@
+<nav class="bg-slate-900 text-white shadow-md">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+    <a routerLink="/events" class="text-xl font-bold tracking-tight flex items-center gap-2">
+      <span class="bg-indigo-600 px-2 py-0.5 rounded text-sm">ET</span>
+      <span>EventTicket</span>
+    </a>
+
+    <div class="flex items-center gap-6 text-sm font-medium">
+      <a
+        routerLink="/events"
+        routerLinkActive="text-indigo-400"
+        class="hover:text-indigo-300 transition"
+      >
+        Événements
+      </a>
+      <a
+        routerLink="/my-tickets"
+        routerLinkActive="text-indigo-400"
+        class="hover:text-indigo-300 transition flex items-center gap-2"
+      >
+        <span>Mes Billets</span>
+        @if (bookingService.reservationCount() > 0) {
+          <span class="bg-indigo-600 text-white text-xs px-2 py-0.5 rounded-full">
+            {{ bookingService.reservationCount() }}
+          </span>
+        }
+      </a>
+    </div>
+  </div>
+</nav>
