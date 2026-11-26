@@ -1,31 +1,38 @@
-<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition flex flex-col">
-  <div class="relative h-44 bg-slate-200">
-    <img [src]="event.image" [alt]="event.title" class="w-full h-full object-cover" />
-    <span class="absolute top-3 left-3 bg-indigo-600 text-white text-xs font-semibold px-2.5 py-1 rounded-full">
+<div class="group bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col">
+  <div class="relative h-48 bg-slate-200 overflow-hidden">
+    <img
+      [src]="event.image"
+      [alt]="event.title"
+      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
+    <span class="absolute top-3 left-3 bg-indigo-600/95 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
       {{ event.category }}
     </span>
-    <span class="absolute top-3 right-3 bg-slate-900/80 text-white text-xs font-medium px-2.5 py-1 rounded-full">
+    <span class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-sm text-white text-xs font-medium px-3 py-1 rounded-full">
       {{ event.date | daysUntil }}
+    </span>
+    <span class="absolute bottom-3 left-3 text-white text-xs font-medium">
+      {{ event.date | date: 'dd MMM yyyy' }} &bull; {{ event.time }}
     </span>
   </div>
 
-  <div class="p-4 flex-1 flex flex-col justify-between">
+  <div class="p-5 flex-1 flex flex-col justify-between">
     <div>
-      <h3 class="text-lg font-bold text-slate-900 mb-1">{{ event.title }}</h3>
-      <p class="text-sm text-slate-500 mb-2">{{ event.venue }}</p>
-      <p class="text-xs text-slate-500 mb-4">
-        {{ event.date | date: 'dd/MM/yyyy' }} à {{ event.time }}
-      </p>
+      <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-1">
+        {{ event.title }}
+      </h3>
+      <p class="text-sm text-slate-500 mb-4">{{ event.venue }}</p>
     </div>
 
-    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
       <div>
-        <span class="text-lg font-bold text-indigo-600">{{ event.price | currencyTnd }}</span>
-        <p class="text-xs text-slate-400">{{ availableSeats }} places restantes</p>
+        <span class="text-xl font-extrabold text-indigo-600">{{ event.price | currencyTnd }}</span>
+        <p class="text-xs text-slate-400 mt-0.5">{{ availableSeats }} places disponibles</p>
       </div>
       <button
         (click)="onBook()"
-        class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition cursor-pointer"
+        class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
       >
         Réserver
       </button>

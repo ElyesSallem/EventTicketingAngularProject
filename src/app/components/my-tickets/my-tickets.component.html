@@ -1,35 +1,51 @@
 <div class="max-w-4xl mx-auto px-4 py-8">
-  <h1 class="text-3xl font-bold text-slate-900 mb-6">Mes Billets</h1>
+  <div class="mb-6">
+    <h1 class="text-3xl font-extrabold text-slate-900">Mes Billets</h1>
+    <p class="text-sm text-slate-500 mt-1">Consultez ou annulez vos réservations confirmées.</p>
+  </div>
 
   @if (loading()) {
-    <p class="text-slate-500">Chargement de vos réservations...</p>
+    <div class="text-center text-slate-500 py-16">
+      <div class="inline-block w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
+      <p class="text-sm">Chargement de vos réservations...</p>
+    </div>
   } @else if (reservations().length === 0) {
-    <div class="bg-white p-8 rounded-xl border border-slate-200 text-center">
-      <p class="text-slate-500 mb-4">Vous n'avez aucune réservation pour le moment.</p>
-      <a routerLink="/events" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700">
+    <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center shadow-sm">
+      <p class="text-slate-500 mb-5">Vous n'avez aucune réservation pour le moment.</p>
+      <a
+        routerLink="/events"
+        class="inline-block bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition"
+      >
         Découvrir les événements
       </a>
     </div>
   } @else {
     <div class="space-y-4">
       @for (res of reservations(); track res.id) {
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 border-l-4 border-l-indigo-600 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h3 class="text-lg font-bold text-slate-900">{{ res.eventTitle }}</h3>
-            <p class="text-sm text-slate-500">
-              Date : {{ res.eventDate | date: 'dd/MM/yyyy' }} &bull; Places :
-              <span class="font-semibold text-indigo-600">{{ res.seats.join(', ') }}</span>
-            </p>
-            <p class="text-xs text-slate-400 mt-1">
+            <div class="flex flex-wrap items-center gap-2 mt-1.5 text-sm text-slate-500">
+              <span>{{ res.eventDate | date: 'dd/MM/yyyy' }}</span>
+              <span>&bull;</span>
+              <span class="flex gap-1">
+                @for (seat of res.seats; track seat) {
+                  <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded-md">
+                    {{ seat }}
+                  </span>
+                }
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">
               Réservé par {{ res.customerName }} ({{ res.customerEmail }})
             </p>
           </div>
 
           <div class="flex items-center gap-4">
-            <span class="text-lg font-bold text-slate-900">{{ res.totalPrice | currencyTnd }}</span>
+            <span class="text-xl font-extrabold text-indigo-600">{{ res.totalPrice | currencyTnd }}</span>
             <button
               (click)="cancelReservation(res.id)"
-              class="text-sm text-red-600 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg transition cursor-pointer"
+              class="text-sm font-medium text-red-600 hover:bg-red-50 border border-red-200 px-3.5 py-2 rounded-xl transition cursor-pointer"
             >
               Annuler
             </button>
