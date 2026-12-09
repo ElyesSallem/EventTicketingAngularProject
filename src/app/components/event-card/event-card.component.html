@@ -39,29 +39,24 @@
     </div>
 
     <div class="flex items-center justify-between pt-4 mt-3 border-t border-slate-100">
-      @if (reservation) {
-        <div>
-          <span class="text-xl font-extrabold text-indigo-600">{{ reservation.totalPrice | currencyTnd }}</span>
-          <p class="text-xs text-slate-400 mt-0.5">{{ reservation.seats.length }} place(s) réservée(s)</p>
-        </div>
-        <button
-          (click)="onCancel()"
-          class="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer"
-        >
-          Annuler
-        </button>
-      } @else {
-        <div>
-          <span class="text-xl font-extrabold text-indigo-600">{{ event.price | currencyTnd }}</span>
-          <p class="text-xs text-slate-400 mt-0.5">{{ availableSeats }} places disponibles</p>
-        </div>
-        <button
-          (click)="onBook()"
-          class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
-        >
-          Réserver
-        </button>
-      }
+      <div>
+        <span class="text-xl font-extrabold text-indigo-600">
+          {{ (reservation ? reservation.totalPrice : event.price) | currencyTnd }}
+        </span>
+        <p class="text-xs text-slate-400 mt-0.5">
+          {{ reservation ? reservation.seats.length + ' place(s) réservée(s)' : availableSeats + ' places disponibles' }}
+        </p>
+      </div>
+
+      <button
+        (click)="reservation ? onCancel() : onBook()"
+        [class]="reservation
+          ? 'bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200'
+          : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'"
+        class="text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer"
+      >
+        {{ reservation ? 'Annuler' : 'Réserver' }}
+      </button>
     </div>
   </div>
 </div>
