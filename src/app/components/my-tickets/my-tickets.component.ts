@@ -1,4 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { EventItem } from '../../models/event.model';
@@ -15,11 +16,14 @@ interface TicketView {
 @Component({
   selector: 'app-my-tickets',
   standalone: true,
-  imports: [RouterLink, EventCardComponent],
+  imports: [RouterLink, FormsModule, EventCardComponent],
   templateUrl: './my-tickets.component.html'
 })
 export class MyTicketsComponent implements OnInit {
   tickets = signal<TicketView[]>([]);
+  searchTerm = '';
+  selectedCategory = 'Tous';
+  categories = ['Tous', 'Concert', 'Conférence', 'Sport', 'Théâtre'];
   loading = signal(true);
 
   constructor(private eventService: EventService, private bookingService: BookingService) {}
@@ -59,6 +63,14 @@ export class MyTicketsComponent implements OnInit {
       error: () => {
         this.loading.set(false);
       }
+    });
+  }
+
+  get filteredTickets(): TicketView[] {
+    return this.tickets().filter((t) => {
+      const matchesCategory = this.selectedCategory === 'Tous' || t.event.category === this.selectedCategory;
+      const matchesSearch = t.event.title.toLowerCase().includes(this.searchTerm.toLowerCase());
+      return matchesCategory && matchesSearch;
     });
   }
 
