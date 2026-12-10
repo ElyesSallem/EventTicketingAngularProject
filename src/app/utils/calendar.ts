@@ -1,5 +1,11 @@
 import { EventItem } from '../models/event.model';
 
+/**
+ * OUTILS sans état : export vers le calendrier et partage d'un événement.
+ * De simples fonctions suffisent, il n'y a pas besoin d'un service.
+ */
+
+// Ajoute un zéro devant : 5 devient « 05 ».
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function toIcsDate(d: Date): string {
@@ -10,7 +16,7 @@ function escapeIcs(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 }
 
-/** Downloads an .ics file so the event can be added to any calendar app. */
+/** Télécharge un fichier .ics (format iCalendar) avec un rappel 2 h avant l'événement. */
 export function downloadIcs(event: EventItem, seats: string[] = []): void {
   const start = new Date(`${event.date}T${event.time || '00:00'}:00`);
   const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
@@ -47,7 +53,7 @@ export function downloadIcs(event: EventItem, seats: string[] = []): void {
   URL.revokeObjectURL(url);
 }
 
-/** Uses the native share sheet when available, otherwise copies the link. Returns what happened. */
+/** Utilise le menu de partage natif s'il existe, sinon copie le lien. Renvoie ce qui s'est passé. */
 export async function shareEvent(event: EventItem): Promise<'shared' | 'copied' | 'failed'> {
   const url = `${location.origin}/events/${event.id}`;
   const data = { title: event.title, text: `${event.title} — ${event.venue}`, url };

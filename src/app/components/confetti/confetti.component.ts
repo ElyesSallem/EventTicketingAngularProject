@@ -12,7 +12,10 @@ interface Piece {
 
 const COLORS = ['#0e6fff', '#5998ff', '#021d48', '#ffc94d', '#bcd7ff', '#ffffff'];
 
-/** Lightweight CSS confetti burst — no dependency. */
+/**
+ * CONFETTIS en CSS pur, sans librairie : 90 morceaux de position, couleur,
+ * taille et durée aléatoires. Masqués si l'utilisateur réduit les animations.
+ */
 @Component({
   selector: 'app-confetti',
   standalone: true,

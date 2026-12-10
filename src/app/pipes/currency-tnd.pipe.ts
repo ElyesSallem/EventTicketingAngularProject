@@ -1,5 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+/**
+ * PIPE PERSONNALISÉ : formate un prix en dinars tunisiens.
+ * Utilisation : {{ 65 | currencyTnd }} affiche « 65 TND ».
+ */
 @Pipe({
   name: 'currencyTnd',
   standalone: true

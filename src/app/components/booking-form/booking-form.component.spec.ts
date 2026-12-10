@@ -21,4 +21,18 @@ describe('BookingFormComponent', () => {
     });
     expect(component.form.valid).toBe(true);
   });
+
+  it('refuse un nom sans prénom grâce au validateur personnalisé', () => {
+    const component = TestBed.createComponent(BookingFormComponent).componentInstance;
+    const name = component.form.get('name')!;
+
+    name.setValue('Elyes');
+    expect(name.hasError('fullName')).toBe(true);
+
+    name.markAsTouched();
+    expect(component.errorFor('name')).toContain('prénom et votre nom');
+
+    name.setValue('Elyes Sallem');
+    expect(name.valid).toBe(true);
+  });
 });

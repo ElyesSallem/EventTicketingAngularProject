@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
 import { EventItem } from '../../models/event.model';
 import { Reservation } from '../../models/reservation.model';
 import { EventService } from '../../services/event.service';
@@ -10,11 +10,17 @@ import { TicketModalComponent } from '../ticket-modal/ticket-modal.component';
 import { ConfettiComponent } from '../confetti/confetti.component';
 import { FilterHeaderComponent, matchesEventFilter } from '../filter-header/filter-header.component';
 
+/** Un billet affiché = la réservation + l'événement correspondant. */
 interface TicketView {
   reservation: Reservation;
   event: EventItem;
 }
 
+/**
+ * PAGE « MES BILLETS » (/my-tickets), chargée en lazy loading.
+ * Liste les réservations, permet de les filtrer, d'ouvrir l'e-billet et d'annuler.
+ * Met à jour le compteur de la barre de navigation via BookingService.
+ */
 @Component({
   selector: 'app-my-tickets',
   standalone: true,
@@ -58,6 +64,7 @@ export class MyTicketsComponent implements OnInit {
     this.loadReservations();
   }
 
+  /** forkJoin : réservations et événements sont chargés EN PARALLÈLE, puis associés. */
   loadReservations(): void {
     forkJoin({
       reservations: this.eventService.getReservations(),
@@ -80,17 +87,46 @@ export class MyTicketsComponent implements OnInit {
     });
   }
 
+  /**
+   * Annule une réservation ET libère ses places :
+   * 1. DELETE /reservations/:id supprime la réservation ;
+   * 2. GET /events/:id relit l'événement (ses places ont pu changer entre-temps) ;
+   * 3. PATCH /events/:id retire les places annulées de `bookedSeats`.
+   * Les trois requêtes sont enchaînées avec `switchMap` : chacune attend la précédente.
+   */
   cancelReservation(id: string): void {
-    this.eventService.deleteReservation(id).subscribe({
-      next: () => {
-        const updated = this.tickets().filter((t) => t.reservation.id !== id);
-        this.tickets.set(updated);
-        this.bookingService.setReservationCount(updated.length);
-      }
-    });
+    const ticket = this.tickets().find((t) => t.reservation.id === id);
+    if (!ticket) return;
+    const { eventId, seats } = ticket.reservation;
+
+    this.eventService
+      .deleteReservation(id)
+      .pipe(
+        switchMap(() =>
+          this.eventService.getEventById(eventId).pipe(
+            switchMap((event) =>
+              this.eventService.updateEventSeats(
+                eventId,
+                event.bookedSeats.filter((seat) => !seats.includes(seat))
+              )
+            ),
+            // Si l'événement n'existe plus, la réservation reste quand même supprimée.
+            catchError(() => of(null))
+          )
+        )
+      )
+      .subscribe({
+        next: () => {
+          const updated = this.tickets().filter((t) => t.reservation.id !== id);
+          this.tickets.set(updated);
+          this.bookingService.setReservationCount(updated.length);
+        },
+        // Si la suppression elle-même échoue, le billet reste affiché.
+        error: () => {}
+      });
   }
 
-  /** After a booking, the detail page redirects here with ?nouveau=<id>: open that ticket with confetti. */
+  /** Après une réservation, la page détail redirige ici avec ?nouveau=<id> : on ouvre ce billet avec des confettis. */
   private celebrateNewBooking(tickets: TicketView[]): void {
     const newId = this.route.snapshot.queryParamMap.get('nouveau');
     if (!newId) return;
@@ -104,6 +140,7 @@ export class MyTicketsComponent implements OnInit {
     this.router.navigate([], { queryParams: {}, replaceUrl: true });
   }
 
+  /** Si l'événement a été supprimé de l'API, on reconstruit une fiche minimale depuis la réservation. */
   private buildFallbackEvent(res: Reservation): EventItem {
     return {
       id: res.eventId,

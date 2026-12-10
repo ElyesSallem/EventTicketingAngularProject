@@ -1,7 +1,7 @@
 <article
   class="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-navy-100 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
 >
-  <!-- Media -->
+  <!-- Image et badges -->
   <div class="relative aspect-[16/10] overflow-hidden bg-navy-100">
     <img
       [src]="event.image"
@@ -12,8 +12,9 @@
     <div class="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-navy-950/10 to-transparent"></div>
 
     <div class="absolute left-4 top-4 flex flex-wrap gap-1.5">
-      <span class="rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-navy-900 shadow-sm backdrop-blur">
-        {{ event.category }}
+      <!-- Pipe prédéfini « uppercase » : CONCERT, SPORT... -->
+      <span class="rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold tracking-wider text-navy-900 shadow-sm backdrop-blur">
+        {{ event.category | uppercase }}
       </span>
       <span class="rounded-full bg-navy-950/60 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
         {{ event.date | daysUntil }}
@@ -42,7 +43,7 @@
       </span>
     }
 
-    <!-- Date tile -->
+    <!-- Pavé date -->
     <div class="absolute bottom-4 left-4 flex items-center gap-3 text-white">
       <div class="grid h-14 w-14 place-items-center rounded-2xl bg-white text-center text-navy-900 shadow-lg">
         <div class="leading-none">
@@ -59,7 +60,7 @@
     </div>
   </div>
 
-  <!-- Body -->
+  <!-- Contenu -->
   <div class="flex flex-1 flex-col p-5">
     <h3 class="text-lg font-semibold leading-snug text-navy-900 transition-colors group-hover:text-brand-600">
       {{ event.title }}
@@ -70,7 +71,7 @@
     </p>
 
     @if (reservation) {
-      <!-- Ticket stub -->
+      <!-- Talon du billet (page « Mes billets ») -->
       <div class="relative -mx-5 mt-5 border-t-2 border-dashed border-navy-100 px-5 pt-4">
         <span class="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-navy-50"></span>
         <span class="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-navy-50"></span>
@@ -87,16 +88,22 @@
         </p>
       </div>
     } @else {
-      <!-- Availability -->
+      <!-- Disponibilité (page d'accueil) -->
       <div class="mt-5">
         <div class="flex items-center justify-between text-xs">
-          <span class="font-semibold" [class]="availableSeats <= 5 ? 'text-accent-500' : 'text-navy-500'">
+          <!-- Directive prédéfinie NgClass : une couleur selon le nombre de places restantes -->
+          <span class="font-semibold" [ngClass]="{
+            'text-red-600': availableSeats === 0,
+            'text-accent-500': availableSeats > 0 && availableSeats <= 5,
+            'text-navy-500': availableSeats > 5
+          }">
             @if (availableSeats === 0) { Complet } @else if (availableSeats <= 5) { Plus que {{ availableSeats }} places ! } @else { {{ availableSeats }} places disponibles }
           </span>
           <span class="text-navy-400">{{ soldPercent }}% vendu</span>
         </div>
         <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-navy-100">
-          <div class="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700 transition-all" [style.width.%]="soldPercent"></div>
+          <!-- Directive prédéfinie NgStyle : la largeur de la barre suit le pourcentage vendu -->
+          <div class="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700 transition-all" [ngStyle]="{ width: soldPercent + '%' }"></div>
         </div>
       </div>
     }

@@ -9,14 +9,14 @@
     </span>
   </div>
 
-  <!-- Stage -->
+  <!-- Scène -->
   <div class="relative mx-auto mt-8 w-4/5">
     <div class="h-10 rounded-t-[100%] bg-gradient-to-b from-navy-800 to-navy-900 shadow-[0_12px_30px_-12px_rgb(2_29_72/0.6)]"></div>
     <p class="eyebrow absolute inset-x-0 top-3 text-center text-navy-200">Scène</p>
     <div class="mx-auto h-6 w-full bg-gradient-to-b from-brand-500/15 to-transparent"></div>
   </div>
 
-  <!-- Seats -->
+  <!-- Places : @let calcule l'id et le statut de chaque place -->
   <div class="mt-4 flex flex-col items-center gap-3 overflow-x-auto pb-2" role="grid" aria-label="Plan de salle">
     @for (row of rows; track row) {
       <div class="flex items-center gap-2 sm:gap-3" role="row">
@@ -44,7 +44,7 @@
     }
   </div>
 
-  <!-- Legend -->
+  <!-- Légende -->
   <div class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-navy-100 pt-5 text-xs font-medium text-navy-600">
     <span class="flex items-center gap-2">
       <span class="h-4 w-4 rounded-t-md rounded-b-sm border border-navy-200 bg-white"></span>

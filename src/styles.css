@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   EventTicket design tokens
-   Palette taken from the logo: navy #021D48 and electric blue #0E6FFF.
+   Thème EventTicket (Tailwind v4)
+   Couleurs tirées du logo : bleu nuit #021D48 et bleu électrique #0E6FFF.
+   Chaque variable --color-xxx-nnn devient une classe : bg-navy-900, text-brand-600...
    ========================================================================== */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Sora", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* Navy — text, surfaces, hero */
+  /* Bleu nuit : textes, fonds, bandeaux */
   --color-navy-50: #f3f6fb;
   --color-navy-100: #e4eaf4;
   --color-navy-200: #c7d2e6;
@@ -21,7 +22,7 @@
   --color-navy-900: #021d48;
   --color-navy-950: #010f29;
 
-  /* Brand blue — actions, highlights */
+  /* Bleu de marque : boutons et éléments actifs */
   --color-brand-50: #eef5ff;
   --color-brand-100: #d9e8ff;
   --color-brand-200: #bcd7ff;
@@ -33,7 +34,7 @@
   --color-brand-800: #0c47aa;
   --color-brand-900: #103f86;
 
-  /* Accent — the logo star, used sparingly */
+  /* Accent : l'étoile du logo, utilisée avec parcimonie */
   --color-accent-400: #ffc94d;
   --color-accent-500: #ffb41f;
 
@@ -74,6 +75,7 @@
   }
 }
 
+/* Classes réutilisables : boutons, cartes, champs de formulaire */
 @layer components {
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white
@@ -100,6 +102,7 @@
   }
 }
 
+/* Accessibilité : presque aucune animation si l'utilisateur l'a demandé */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -1,6 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SeatStatusDirective } from '../../directives/seat-status.directive';
 
+/**
+ * PLAN DE SALLE (composant de présentation).
+ * Reçoit les places vendues et sélectionnées (@Input) et émet la place cliquée (@Output).
+ * L'apparence de chaque place est gérée par la directive personnalisée appSeatStatus.
+ */
 @Component({
   selector: 'app-seat-map',
   standalone: true,
@@ -12,6 +17,7 @@ export class SeatMapComponent {
   @Input() selectedSeats: string[] = [];
   @Output() seatToggled = new EventEmitter<string>();
 
+  // Salle de 4 rangées × 6 places = 24 places.
   rows = ['A', 'B', 'C', 'D'];
   cols = [1, 2, 3, 4, 5, 6];
 
@@ -25,6 +31,7 @@ export class SeatMapComponent {
     return 'available';
   }
 
+  /** L'enfant ne modifie rien lui-même : il prévient le parent avec un @Output. */
   onToggle(seatId: string): void {
     if (!this.bookedSeats.includes(seatId)) {
       this.seatToggled.emit(seatId);

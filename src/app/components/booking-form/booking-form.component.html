@@ -9,7 +9,7 @@
         <input id="bf-name" type="text" formControlName="name" placeholder="Ex : Elyes Sallem" autocomplete="name" class="field"
           [class.!border-red-400]="isInvalid('name')" [attr.aria-invalid]="isInvalid('name')" />
         @if (isInvalid('name')) {
-          <p class="mt-1.5 text-xs font-medium text-red-600">Le nom doit contenir au moins 3 caractères.</p>
+          <p class="mt-1.5 text-xs font-medium text-red-600">{{ errorFor('name') }}</p>
         }
       </div>
 
@@ -18,7 +18,7 @@
         <input id="bf-email" type="email" formControlName="email" placeholder="vous@exemple.com" autocomplete="email" class="field"
           [class.!border-red-400]="isInvalid('email')" [attr.aria-invalid]="isInvalid('email')" />
         @if (isInvalid('email')) {
-          <p class="mt-1.5 text-xs font-medium text-red-600">Veuillez saisir une adresse email valide.</p>
+          <p class="mt-1.5 text-xs font-medium text-red-600">{{ errorFor('email') }}</p>
         }
       </div>
 
@@ -30,13 +30,13 @@
             [class.!border-red-400]="isInvalid('phone')" [attr.aria-invalid]="isInvalid('phone')" />
         </div>
         @if (isInvalid('phone')) {
-          <p class="mt-1.5 text-xs font-medium text-red-600">Le numéro doit contenir exactement 8 chiffres.</p>
+          <p class="mt-1.5 text-xs font-medium text-red-600">{{ errorFor('phone') }}</p>
         }
       </div>
     </div>
   </div>
 
-  <!-- Summary -->
+  <!-- Récapitulatif : places choisies et total -->
   <div class="relative border-t-2 border-dashed border-navy-100 bg-navy-50/60 p-6 md:p-8">
     <span class="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-navy-50"></span>
     <span class="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-navy-50"></span>

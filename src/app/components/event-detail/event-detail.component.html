@@ -23,7 +23,7 @@
   } @else {
     @let ev = event()!;
 
-    <!-- Hero -->
+    <!-- En-tête : infos, compte à rebours, favoris, calendrier, partage -->
     <section class="relative mb-8 overflow-hidden rounded-[2rem] bg-navy-900 shadow-card animate-fade-up">
       <img [src]="ev.image" [alt]="ev.title" class="absolute inset-0 h-full w-full object-cover opacity-60" />
       <div class="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/85 to-navy-950/20"></div>
@@ -80,7 +80,7 @@
       </div>
     </section>
 
-    <!-- Booking -->
+    <!-- Réservation : plan de salle (étape 1) et formulaire (étape 2) -->
     <div class="grid items-start gap-6 lg:grid-cols-5">
       <div class="lg:col-span-3">
         <app-seat-map

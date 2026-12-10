@@ -9,6 +9,7 @@ import { EventCardComponent } from '../event-card/event-card.component';
 import { CountdownComponent } from '../countdown/countdown.component';
 import { FilterHeaderComponent, matchesEventFilter } from '../filter-header/filter-header.component';
 
+/** Les critères de tri proposés dans le menu déroulant. */
 export type SortKey = 'date' | 'price-asc' | 'price-desc' | 'popular';
 
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
@@ -18,8 +19,15 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'price-desc', label: 'Prix décroissant' }
 ];
 
+/** Taux de remplissage d'un événement, entre 0 et 1 (sert au tri « popularité »). */
 const fillRate = (ev: EventItem) => (ev.totalSeats ? ev.bookedSeats.length / ev.totalSeats : 0);
 
+/**
+ * PAGE D'ACCUEIL (/events).
+ * Charge les événements depuis json-server et les garde dans des signals.
+ * Affiche : le bandeau « Prochain événement », la barre d'outils (favoris, tri)
+ * et la grille de cartes <app-event-card>.
+ */
 @Component({
   selector: 'app-event-list',
   standalone: true,
@@ -37,6 +45,10 @@ export class EventListComponent implements OnInit {
 
   readonly sortOptions = SORT_OPTIONS;
 
+  /**
+   * Liste affichée = filtre (catégorie + recherche + favoris) puis tri.
+   * C'est un `computed` : il se recalcule tout seul quand un des signals lus change.
+   */
   filteredEvents = computed(() => {
     const favs = this.favorites.ids();
     const list = this.events().filter(
@@ -53,7 +65,7 @@ export class EventListComponent implements OnInit {
     return [...list].sort(sorters[this.sortKey()]);
   });
 
-  /** The next upcoming event, shown in the spotlight banner when no filter is active. */
+  /** Le prochain événement à venir, mis en avant dans le bandeau (caché dès qu'un filtre est actif). */
   spotlight = computed(() => {
     if (this.searchTerm() || this.selectedCategory() !== 'Tous' || this.favoritesOnly()) return null;
     const now = Date.now();
@@ -70,6 +82,7 @@ export class EventListComponent implements OnInit {
     public favorites: FavoritesService
   ) {}
 
+  /** Au chargement de la page : GET /events, puis gestion du succès et de l'erreur. */
   ngOnInit(): void {
     this.eventService.getEvents().subscribe({
       next: (data) => {

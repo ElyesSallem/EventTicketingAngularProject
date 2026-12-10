@@ -1,6 +1,10 @@
 import { Component, DestroyRef, Input, OnInit, computed, inject, signal } from '@angular/core';
 
-/** Live "J-H-M-S" countdown to an event's date and time. */
+/**
+ * COMPTE À REBOURS en direct (jours, heures, minutes, secondes).
+ * Le signal `now` est mis à jour chaque seconde par un setInterval ;
+ * tout le reste est calculé avec des `computed`.
+ */
 @Component({
   selector: 'app-countdown',
   standalone: true,
@@ -64,6 +68,7 @@ export class CountdownComponent implements OnInit {
   ngOnInit(): void {
     this.target = new Date(`${this.date}T${this.time || '00:00'}:00`).getTime();
     this.now.set(Date.now());
+    // DestroyRef : on arrête le minuteur quand le composant disparaît (pas de fuite mémoire).
     const id = setInterval(() => this.now.set(Date.now()), 1000);
     this.destroyRef.onDestroy(() => clearInterval(id));
   }

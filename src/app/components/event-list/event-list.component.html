@@ -36,7 +36,7 @@
       </div>
     </div>
   } @else {
-    <!-- Spotlight: next event with live countdown -->
+    <!-- Bandeau : prochain événement avec compte à rebours en direct -->
     @if (spotlight(); as next) {
       <section class="group relative mb-12 overflow-hidden rounded-[2rem] bg-navy-950 text-white shadow-card animate-fade-up">
         <img [src]="next.image" [alt]="next.title" class="absolute inset-0 h-full w-full object-cover opacity-50 transition-transform duration-[2s] group-hover:scale-105" />
@@ -67,7 +67,7 @@
       </section>
     }
 
-    <!-- Toolbar -->
+    <!-- Barre d'outils : titre, bouton Favoris et menu de tri -->
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 class="text-2xl font-semibold text-navy-900">{{ favoritesOnly() ? 'Mes favoris' : "À l'affiche" }}</h2>

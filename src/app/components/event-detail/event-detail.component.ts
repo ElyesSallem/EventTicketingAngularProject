@@ -14,6 +14,11 @@ import { downloadIcs, shareEvent } from '../../utils/calendar';
 import { SeatMapComponent } from '../seat-map/seat-map.component';
 import { BookingFormComponent } from '../booking-form/booking-form.component';
 
+/**
+ * PAGE DÉTAIL D'UN ÉVÉNEMENT (/events/:id), chargée en lazy loading.
+ * Composant « parent » de la réservation : il reçoit les événements du plan de
+ * salle (seatToggled) et du formulaire (bookingSubmitted) et fait les requêtes HTTP.
+ */
 @Component({
   selector: 'app-event-detail',
   standalone: true,
@@ -38,6 +43,7 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     downloadIcs(ev);
   }
 
+  /** Partage natif, ou copie du lien : le bouton affiche alors « Lien copié ! » 2 secondes. */
   async share(ev: EventItem): Promise<void> {
     const result = await shareEvent(ev);
     if (result === 'copied') {
@@ -47,20 +53,15 @@ export class EventDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.eventService.getEventById(id).subscribe({
-        next: (data) => {
-          this.event.set(data);
-          this.loading.set(false);
-        },
-        error: () => {
-          this.loading.set(false);
-        }
-      });
-    }
+    // Les données ont déjà été chargées par le resolver (voir app.routes.ts).
+    // On s'abonne à `data` pour suivre aussi un passage direct d'un événement à un autre.
+    this.route.data.subscribe((data) => {
+      this.event.set(data['event'] ?? null);
+      this.loading.set(false);
+    });
   }
 
+  /** En quittant la page, on vide la sélection pour ne pas la retrouver sur un autre événement. */
   ngOnDestroy(): void {
     this.bookingService.clearSeats();
   }
@@ -69,6 +70,12 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     this.bookingService.toggleSeat(seat);
   }
 
+  /**
+   * Réservation, avec deux requêtes enchaînées par switchMap :
+   * 1. POST /reservations crée la réservation ;
+   * 2. PATCH /events/:id ajoute les places aux places vendues.
+   * Puis on va sur « Mes billets » avec ?nouveau=<id> pour fêter la réservation.
+   */
   onBookingSubmitted(customer: { name: string; email: string; phone: string }): void {
     const currentEvent = this.event();
     if (!currentEvent) return;

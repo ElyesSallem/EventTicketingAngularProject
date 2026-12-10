@@ -6,7 +6,10 @@ import { Reservation } from '../../models/reservation.model';
 import { CurrencyTndPipe } from '../../pipes/currency-tnd.pipe';
 import { downloadIcs, shareEvent } from '../../utils/calendar';
 
-/** Full-screen e-ticket with a scannable QR code, calendar export and sharing. */
+/**
+ * E-BILLET en plein écran : QR code (librairie « qrcode »), ajout au calendrier et partage.
+ * Se ferme par la croix, un clic sur le fond ou la touche Échap (@HostListener).
+ */
 @Component({
   selector: 'app-ticket-modal',
   standalone: true,
@@ -26,7 +29,7 @@ import { downloadIcs, shareEvent } from '../../utils/calendar';
           <p class="mb-4 text-center font-display text-lg font-semibold text-white">🎉 Réservation confirmée !</p>
         }
 
-        <!-- Ticket -->
+        <!-- Billet -->
         <div class="overflow-hidden rounded-[1.75rem] bg-white shadow-2xl">
           <div class="relative h-36 overflow-hidden bg-navy-900">
             <img [src]="event.image" [alt]="" class="h-full w-full object-cover opacity-60" />
@@ -69,7 +72,7 @@ import { downloadIcs, shareEvent } from '../../utils/calendar';
             </div>
           </dl>
 
-          <!-- Tear line -->
+          <!-- Ligne de découpe -->
           <div class="relative mx-5 border-t-2 border-dashed border-navy-100">
             <span class="absolute -left-8 -top-3.5 h-7 w-7 rounded-full bg-navy-950/70"></span>
             <span class="absolute -right-8 -top-3.5 h-7 w-7 rounded-full bg-navy-950/70"></span>
@@ -118,6 +121,7 @@ export class TicketModalComponent implements OnInit {
     this.closed.emit();
   }
 
+  /** Génère le QR code : il contient les identifiants de la réservation, de l'événement et les places. */
   ngOnInit(): void {
     this.code = `ET-${(this.reservation.id ?? '').toUpperCase().slice(0, 8)}`;
     const payload = JSON.stringify({
