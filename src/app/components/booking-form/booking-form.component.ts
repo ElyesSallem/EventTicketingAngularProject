@@ -57,6 +57,11 @@ export class BookingFormComponent {
     return this.selectedSeats.length * this.pricePerSeat;
   }
 
+  // Vide les champs et efface les erreurs (appelée par le parent via @ViewChild)
+  reset(): void {
+    this.form.reset({ name: '', email: '', phone: '' });
+  }
+
   // Valide le formulaire puis émet les données au parent
   onSubmit(): void {
     if (this.form.invalid || this.selectedSeats.length === 0) {

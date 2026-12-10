@@ -35,4 +35,15 @@ describe('BookingFormComponent', () => {
     name.setValue('Elyes Sallem');
     expect(name.valid).toBe(true);
   });
+
+  it('reset() vide les champs et efface les erreurs', () => {
+    const component = TestBed.createComponent(BookingFormComponent).componentInstance;
+    component.form.setValue({ name: 'Elyes', email: 'x', phone: '1' });
+    component.form.markAllAsTouched();
+
+    component.reset();
+
+    expect(component.form.value).toEqual({ name: '', email: '', phone: '' });
+    expect(component.isInvalid('name')).toBe(false);
+  });
 });

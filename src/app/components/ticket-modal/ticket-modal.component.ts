@@ -1,32 +1,25 @@
-import { Component, EventEmitter, HostListener, Input, OnInit, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import QRCode from 'qrcode';
 import { EventItem } from '../../models/event.model';
 import { Reservation } from '../../models/reservation.model';
 import { CurrencyTndPipe } from '../../pipes/currency-tnd.pipe';
 import { downloadIcs, shareEvent } from '../../utils/calendar';
+import { ModalShellComponent } from '../modal-shell/modal-shell.component';
 
 /**
  * E-BILLET en plein écran : QR code (librairie « qrcode »), ajout au calendrier et partage.
- * Se ferme par la croix, un clic sur le fond ou la touche Échap (@HostListener).
+ * Affiché dans app-modal-shell, qui gère le fond, la croix et la touche Échap.
  */
 @Component({
   selector: 'app-ticket-modal',
   standalone: true,
-  imports: [DatePipe, CurrencyTndPipe],
+  imports: [DatePipe, CurrencyTndPipe, ModalShellComponent],
   template: `
-    <div class="fixed inset-0 z-[60] overflow-y-auto" role="dialog" aria-modal="true" [attr.aria-label]="'E-billet ' + event.title">
-      <div class="fixed inset-0 bg-navy-950/70 backdrop-blur-sm animate-fade-up" (click)="closed.emit()"></div>
-
-      <div class="pointer-events-none relative flex min-h-full items-center justify-center px-4 pb-8 pt-20">
-      <div class="pointer-events-auto relative w-full max-w-sm animate-fade-up">
-        <button type="button" (click)="closed.emit()" aria-label="Fermer"
-          class="absolute -top-12 right-0 grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-        </button>
-
+    <!-- Le billet est projeté dans la fenêtre réutilisable app-modal-shell -->
+    <app-modal-shell [label]="'E-billet ' + event.title" (closed)="closed.emit()">
         @if (celebrate) {
-          <p class="mb-4 text-center font-display text-lg font-semibold text-white">🎉 Réservation confirmée !</p>
+          <p modal-title class="mb-4 text-center font-display text-lg font-semibold text-white">🎉 Réservation confirmée !</p>
         }
 
         <!-- Billet -->
@@ -101,9 +94,7 @@ import { downloadIcs, shareEvent } from '../../utils/calendar';
             {{ shareLabel() }}
           </button>
         </div>
-      </div>
-      </div>
-    </div>
+    </app-modal-shell>
   `
 })
 export class TicketModalComponent implements OnInit {
@@ -115,11 +106,6 @@ export class TicketModalComponent implements OnInit {
   readonly qr = signal<string>('');
   readonly shareLabel = signal('Partager');
   code = '';
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    this.closed.emit();
-  }
 
   /** Génère le QR code : il contient les identifiants de la réservation, de l'événement et les places. */
   ngOnInit(): void {

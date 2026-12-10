@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
@@ -31,6 +31,9 @@ export class EventDetailComponent implements OnInit, OnDestroy {
   // Libellé du bouton de partage
   shareLabel = signal('Partager');
 
+  // @ViewChild : référence directe vers le formulaire enfant, pour appeler sa méthode reset()
+  @ViewChild(BookingFormComponent) bookingForm?: BookingFormComponent;
+
   // Injecte la route, le routeur et les services
   constructor(
     private route: ActivatedRoute,
@@ -39,6 +42,12 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     public bookingService: BookingService,
     public favorites: FavoritesService
   ) {}
+
+  // Bouton « Tout effacer » : vide les places (service) et le formulaire (via @ViewChild)
+  clearBooking(): void {
+    this.bookingService.clearSeats();
+    this.bookingForm?.reset();
+  }
 
   // Télécharge l'événement au format calendrier .ics
   addToCalendar(ev: EventItem): void {

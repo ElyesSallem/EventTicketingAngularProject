@@ -81,6 +81,15 @@
     </section>
 
     <!-- Réservation : plan de salle (étape 1) et formulaire (étape 2) -->
+    <div class="mb-4 flex min-h-10 flex-wrap items-center justify-between gap-3">
+      <h2 class="text-xl font-semibold text-navy-900">Réserver vos places</h2>
+      @if (bookingService.selectedSeats().length > 0) {
+        <button type="button" (click)="clearBooking()" class="btn-ghost">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+          Tout effacer
+        </button>
+      }
+    </div>
     <div class="grid items-start gap-6 lg:grid-cols-5">
       <div class="lg:col-span-3">
         <app-seat-map
