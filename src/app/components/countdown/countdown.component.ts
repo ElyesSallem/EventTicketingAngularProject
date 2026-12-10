@@ -1,10 +1,6 @@
 import { Component, DestroyRef, Input, OnInit, computed, inject, signal } from '@angular/core';
 
-/**
- * COMPTE À REBOURS en direct (jours, heures, minutes, secondes).
- * Le signal `now` est mis à jour chaque seconde par un setInterval ;
- * tout le reste est calculé avec des `computed`.
- */
+// Compte à rebours en direct jusqu'à la date de l'événement
 @Component({
   selector: 'app-countdown',
   standalone: true,
@@ -38,17 +34,25 @@ import { Component, DestroyRef, Input, OnInit, computed, inject, signal } from '
   `
 })
 export class CountdownComponent implements OnInit {
+  // Date cible de l'événement
   @Input({ required: true }) date!: string;
+  // Heure cible de l'événement
   @Input() time = '00:00';
+  // Thème visuel du compteur
   @Input() variant: 'dark' | 'light' = 'dark';
 
+  // Horodatage courant mis à jour chaque seconde
   private readonly now = signal(Date.now());
+  // Référence pour nettoyer l'intervalle à la destruction
   private readonly destroyRef = inject(DestroyRef);
 
+  // Horodatage cible en millisecondes
   private target = 0;
 
+  // Temps restant en millisecondes
   readonly remaining = computed(() => Math.max(0, this.target - this.now()));
 
+  // Découpe le temps restant en jours, heures, minutes et secondes
   readonly parts = computed(() => {
     const s = Math.floor(this.remaining() / 1000);
     const pad = (n: number) => String(n).padStart(2, '0');
@@ -60,15 +64,16 @@ export class CountdownComponent implements OnInit {
     ];
   });
 
+  // Libellé d'accessibilité du compteur
   readonly label = computed(() => {
     const [d, h, m] = this.parts();
     return `Début dans ${+d.value} jours, ${+h.value} heures et ${+m.value} minutes`;
   });
 
+  // Initialise la cible et démarre le minuteur chaque seconde
   ngOnInit(): void {
     this.target = new Date(`${this.date}T${this.time || '00:00'}:00`).getTime();
     this.now.set(Date.now());
-    // DestroyRef : on arrête le minuteur quand le composant disparaît (pas de fuite mémoire).
     const id = setInterval(() => this.now.set(Date.now()), 1000);
     this.destroyRef.onDestroy(() => clearInterval(id));
   }

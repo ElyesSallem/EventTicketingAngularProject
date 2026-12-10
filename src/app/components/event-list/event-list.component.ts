@@ -9,9 +9,10 @@ import { EventCardComponent } from '../event-card/event-card.component';
 import { CountdownComponent } from '../countdown/countdown.component';
 import { FilterHeaderComponent, matchesEventFilter } from '../filter-header/filter-header.component';
 
-/** Les critères de tri proposés dans le menu déroulant. */
+// Critères de tri disponibles
 export type SortKey = 'date' | 'price-asc' | 'price-desc' | 'popular';
 
+// Options affichées dans le sélecteur de tri
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'date', label: 'Date la plus proche' },
   { value: 'popular', label: 'Les plus populaires' },
@@ -19,15 +20,10 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'price-desc', label: 'Prix décroissant' }
 ];
 
-/** Taux de remplissage d'un événement, entre 0 et 1 (sert au tri « popularité »). */
+// Calcule le taux de remplissage d'un événement
 const fillRate = (ev: EventItem) => (ev.totalSeats ? ev.bookedSeats.length / ev.totalSeats : 0);
 
-/**
- * PAGE D'ACCUEIL (/events).
- * Charge les événements depuis json-server et les garde dans des signals.
- * Affiche : le bandeau « Prochain événement », la barre d'outils (favoris, tri)
- * et la grille de cartes <app-event-card>.
- */
+// Page d'accueil listant les événements
 @Component({
   selector: 'app-event-list',
   standalone: true,
@@ -35,20 +31,25 @@ const fillRate = (ev: EventItem) => (ev.totalSeats ? ev.bookedSeats.length / ev.
   templateUrl: './event-list.component.html'
 })
 export class EventListComponent implements OnInit {
+  // Liste brute des événements
   events = signal<EventItem[]>([]);
+  // Texte de recherche
   searchTerm = signal('');
+  // Catégorie sélectionnée
   selectedCategory = signal('Tous');
+  // Critère de tri actif
   sortKey = signal<SortKey>('date');
+  // Filtre favoris uniquement
   favoritesOnly = signal(false);
+  // État de chargement
   loading = signal(true);
+  // Message d'erreur éventuel
   error = signal('');
 
+  // Options de tri exposées au template
   readonly sortOptions = SORT_OPTIONS;
 
-  /**
-   * Liste affichée = filtre (catégorie + recherche + favoris) puis tri.
-   * C'est un `computed` : il se recalcule tout seul quand un des signals lus change.
-   */
+  // Liste filtrée et triée automatiquement
   filteredEvents = computed(() => {
     const favs = this.favorites.ids();
     const list = this.events().filter(
@@ -65,7 +66,7 @@ export class EventListComponent implements OnInit {
     return [...list].sort(sorters[this.sortKey()]);
   });
 
-  /** Le prochain événement à venir, mis en avant dans le bandeau (caché dès qu'un filtre est actif). */
+  // Prochain événement à venir mis en avant
   spotlight = computed(() => {
     if (this.searchTerm() || this.selectedCategory() !== 'Tous' || this.favoritesOnly()) return null;
     const now = Date.now();
@@ -76,13 +77,14 @@ export class EventListComponent implements OnInit {
     );
   });
 
+  // Injecte les services et le routeur
   constructor(
     private eventService: EventService,
     private router: Router,
     public favorites: FavoritesService
   ) {}
 
-  /** Au chargement de la page : GET /events, puis gestion du succès et de l'erreur. */
+  // Charge les événements au démarrage
   ngOnInit(): void {
     this.eventService.getEvents().subscribe({
       next: (data) => {
@@ -96,10 +98,12 @@ export class EventListComponent implements OnInit {
     });
   }
 
+  // Met à jour le critère de tri
   onSortChange(value: string): void {
     this.sortKey.set(value as SortKey);
   }
 
+  // Ouvre la page détail d'un événement
   goToEvent(id: string): void {
     this.router.navigate(['/events', id]);
   }

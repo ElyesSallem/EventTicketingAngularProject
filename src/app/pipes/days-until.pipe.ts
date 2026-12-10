@@ -1,15 +1,12 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-/**
- * PIPE PERSONNALISÉ : transforme une date en texte relatif.
- * Utilisation : {{ event.date | daysUntil }} affiche « Demain », « Dans 5 jours »...
- * Les heures sont remises à zéro pour ne comparer que les jours.
- */
+// Calcule le délai restant avant une date d'événement
 @Pipe({
   name: 'daysUntil',
   standalone: true
 })
 export class DaysUntilPipe implements PipeTransform {
+  // Retourne un libellé relatif à la date du jour
   transform(dateStr: string): string {
     const today = new Date();
     today.setHours(0, 0, 0, 0);

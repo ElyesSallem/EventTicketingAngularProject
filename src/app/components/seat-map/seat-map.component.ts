@@ -1,11 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SeatStatusDirective } from '../../directives/seat-status.directive';
 
-/**
- * PLAN DE SALLE (composant de présentation).
- * Reçoit les places vendues et sélectionnées (@Input) et émet la place cliquée (@Output).
- * L'apparence de chaque place est gérée par la directive personnalisée appSeatStatus.
- */
+// Plan de salle interactif pour choisir les places
 @Component({
   selector: 'app-seat-map',
   standalone: true,
@@ -13,25 +9,31 @@ import { SeatStatusDirective } from '../../directives/seat-status.directive';
   templateUrl: './seat-map.component.html'
 })
 export class SeatMapComponent {
+  // Places déjà réservées
   @Input() bookedSeats: string[] = [];
+  // Places actuellement sélectionnées
   @Input() selectedSeats: string[] = [];
+  // Événement émis lors du clic sur une place
   @Output() seatToggled = new EventEmitter<string>();
 
-  // Salle de 4 rangées × 6 places = 24 places.
+  // Rangées de la salle
   rows = ['A', 'B', 'C', 'D'];
+  // Colonnes de la salle
   cols = [1, 2, 3, 4, 5, 6];
 
+  // Construit l'identifiant d'une place
   getSeatId(row: string, col: number): string {
     return `${row}${col}`;
   }
 
+  // Retourne le statut d'une place
   getSeatStatus(seatId: string): 'available' | 'selected' | 'booked' {
     if (this.bookedSeats.includes(seatId)) return 'booked';
     if (this.selectedSeats.includes(seatId)) return 'selected';
     return 'available';
   }
 
-  /** L'enfant ne modifie rien lui-même : il prévient le parent avec un @Output. */
+  // Émet la place cliquée si elle est disponible
   onToggle(seatId: string): void {
     if (!this.bookedSeats.includes(seatId)) {
       this.seatToggled.emit(seatId);

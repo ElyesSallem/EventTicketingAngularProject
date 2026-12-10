@@ -1,37 +1,37 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
 
+// Clé de stockage dans le localStorage
 const STORAGE_KEY = 'eventticket.favorites';
 
-/**
- * SERVICE DES FAVORIS, enregistrés dans le localStorage du navigateur.
- * - ids : signal contenant les id des événements favoris ;
- * - count : computed, recalculé automatiquement ;
- * - effect() : sauvegarde à chaque changement.
- */
+// Service de gestion des événements favoris
 @Injectable({ providedIn: 'root' })
 export class FavoritesService {
+  // Liste des identifiants favoris
   readonly ids = signal<string[]>(this.load());
+  // Nombre total de favoris
   readonly count = computed(() => this.ids().length);
 
+  // Sauvegarde automatique des favoris dans le localStorage
   constructor() {
     effect(() => {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.ids()));
       } catch {
-        /* stockage indisponible (navigation privée) : on garde les favoris en mémoire seulement */
       }
     });
   }
 
+  // Vérifie si un événement est en favori
   has(id: string): boolean {
     return this.ids().includes(id);
   }
 
+  // Ajoute ou retire un événement des favoris
   toggle(id: string): void {
     this.ids.update((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
   }
 
-  /** Relit les favoris enregistrés, en ignorant une valeur corrompue. */
+  // Charge les favoris depuis le localStorage
   private load(): string[] {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);

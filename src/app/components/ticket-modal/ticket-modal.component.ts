@@ -140,10 +140,12 @@ export class TicketModalComponent implements OnInit {
       .catch(() => this.qr.set(''));
   }
 
+  // Télécharge l'événement au format .ics
   addToCalendar(): void {
     downloadIcs(this.event, this.reservation.seats);
   }
 
+  // Partage l'événement ou copie son lien
   async share(): Promise<void> {
     if ((await shareEvent(this.event)) === 'copied') {
       this.shareLabel.set('Lien copié !');

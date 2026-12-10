@@ -2,12 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { BookingService } from '../../services/booking.service';
 
-/**
- * BARRE DE NAVIGATION.
- * `routerLinkActive` met en avant l'onglet de la page courante.
- * Le badge lit `reservationCount` dans BookingService (service partagé) :
- * il se met à jour dès que « Mes billets » change le nombre de réservations.
- */
+// Barre de navigation principale
 @Component({
   selector: 'app-navbar',
   standalone: true,
@@ -15,5 +10,6 @@ import { BookingService } from '../../services/booking.service';
   templateUrl: './navbar.component.html'
 })
 export class NavbarComponent {
+  // Injecte le service de réservation pour afficher le compteur de billets
   constructor(public bookingService: BookingService) {}
 }

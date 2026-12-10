@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 
+// Structure d'un confetti
 interface Piece {
   left: number;
   delay: number;
@@ -10,12 +11,10 @@ interface Piece {
   drift: number;
 }
 
+// Palette de couleurs des confettis
 const COLORS = ['#0e6fff', '#5998ff', '#021d48', '#ffc94d', '#bcd7ff', '#ffffff'];
 
-/**
- * CONFETTIS en CSS pur, sans librairie : 90 morceaux de position, couleur,
- * taille et durée aléatoires. Masqués si l'utilisateur réduit les animations.
- */
+// Animation de confettis en CSS
 @Component({
   selector: 'app-confetti',
   standalone: true,
@@ -57,6 +56,7 @@ const COLORS = ['#0e6fff', '#5998ff', '#021d48', '#ffc94d', '#bcd7ff', '#ffffff'
   `
 })
 export class ConfettiComponent {
+  // Génère 90 confettis avec des propriétés aléatoires
   readonly pieces: Piece[] = Array.from({ length: 90 }, () => ({
     left: Math.random() * 100,
     delay: Math.random() * 600,

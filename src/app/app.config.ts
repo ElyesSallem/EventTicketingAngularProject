@@ -5,15 +5,10 @@ import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { routes } from './app.routes';
 
-// Données de langue française : le pipe `date` affiche « mar. 15 déc. ».
+// Enregistre les données de localisation française
 registerLocaleData(localeFr);
 
-/**
- * CONFIGURATION GLOBALE (remplace l'ancien AppModule).
- * - provideRouter : active le routage ; on remonte en haut de page à chaque navigation.
- * - provideHttpClient : permet d'injecter HttpClient dans les services.
- * - LOCALE_ID 'fr' : formats de date et de nombre en français.
- */
+// Configuration globale de l'application
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),

@@ -1,19 +1,16 @@
 import { Injectable, signal } from '@angular/core';
 
-/**
- * SERVICE PARTAGÉ (singleton grâce à providedIn: 'root').
- * - selectedSeats : les places choisies, lues par le plan de salle ET le formulaire ;
- * - reservationCount : le nombre de billets, affiché dans la barre de navigation.
- * Ce sont des signals : l'écran se met à jour automatiquement quand ils changent.
- */
+// Service d'état partagé pour la sélection de places et le compteur de billets
 @Injectable({
   providedIn: 'root'
 })
 export class BookingService {
+  // Places actuellement sélectionnées
   selectedSeats = signal<string[]>([]);
+  // Nombre total de réservations affiché dans la barre de navigation
   reservationCount = signal<number>(0);
 
-  /** Ajoute ou retire une place ; au maximum 5 places par réservation. */
+  // Ajoute ou retire une place (maximum 5)
   toggleSeat(seat: string): void {
     const current = this.selectedSeats();
     if (current.includes(seat)) {
@@ -23,10 +20,12 @@ export class BookingService {
     }
   }
 
+  // Réinitialise les places sélectionnées
   clearSeats(): void {
     this.selectedSeats.set([]);
   }
 
+  // Met à jour le nombre de réservations
   setReservationCount(count: number): void {
     this.reservationCount.set(count);
   }

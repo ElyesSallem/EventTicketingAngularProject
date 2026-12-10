@@ -1,7 +1,4 @@
-/**
- * MODÈLE : un événement, tel qu'il est stocké dans db.json (collection « events »).
- * `bookedSeats` contient les places déjà vendues, par exemple ["A1", "B4"].
- */
+// Modèle d'un événement
 export interface EventItem {
   id: string;
   title: string;

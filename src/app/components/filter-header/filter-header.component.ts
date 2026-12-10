@@ -2,10 +2,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EventItem } from '../../models/event.model';
 
-/** Les catégories proposées ; « Tous » désactive le filtre. */
+// Catégories de filtrage disponibles
 export const EVENT_CATEGORIES = ['Tous', 'Concert', 'Conférence', 'Sport', 'Théâtre'];
 
-/** Filtre partagé : vrai si l'événement correspond à la catégorie ET au texte cherché. */
+// Vérifie si un événement correspond à la catégorie et à la recherche
 export function matchesEventFilter(
   event: Pick<EventItem, 'title' | 'category'>,
   category: string,
@@ -16,22 +16,13 @@ export function matchesEventFilter(
   return matchesCategory && matchesSearch;
 }
 
-/**
- * BANDEAU DE FILTRES, réutilisé par l'accueil et par « Mes billets ».
- *
- * Communication avec le parent :
- * - @Input  searchTerm / selectedCategory : valeurs reçues du parent ;
- * - @Output searchTermChange / selectedCategoryChange : nouvelles valeurs renvoyées.
- * Le couple « nom » + « nomChange » permet la double liaison [(searchTerm)] côté parent.
- * La recherche utilise ngModel (formulaire piloté par le template).
- */
+// Bandeau de recherche et de filtrage par catégorie
 @Component({
   selector: 'app-filter-header',
   standalone: true,
   imports: [FormsModule],
   template: `
     <section class="relative mb-10 overflow-hidden rounded-[2rem] bg-navy-900 px-6 py-10 text-white shadow-card md:px-12 md:py-14">
-      <!-- halos lumineux et grille décorative -->
       <div class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-brand-600/40 blur-3xl"></div>
       <div class="pointer-events-none absolute -bottom-40 -left-20 h-80 w-80 rounded-full bg-brand-500/20 blur-3xl"></div>
       <div
@@ -83,15 +74,24 @@ export function matchesEventFilter(
   `
 })
 export class FilterHeaderComponent {
+  // Badge affiché en haut du bandeau
   @Input({ required: true }) badge!: string;
+  // Titre principal
   @Input({ required: true }) title!: string;
+  // Sous-titre descriptif
   @Input({ required: true }) subtitle!: string;
+  // Texte indicatif du champ de recherche
   @Input() searchPlaceholder = 'Rechercher...';
+  // Texte de recherche courant
   @Input() searchTerm = '';
+  // Catégorie sélectionnée courante
   @Input() selectedCategory = 'Tous';
 
+  // Émis lors de la saisie dans la recherche
   @Output() searchTermChange = new EventEmitter<string>();
+  // Émis lors du clic sur une catégorie
   @Output() selectedCategoryChange = new EventEmitter<string>();
 
+  // Liste des catégories affichées
   readonly categories = EVENT_CATEGORIES;
 }

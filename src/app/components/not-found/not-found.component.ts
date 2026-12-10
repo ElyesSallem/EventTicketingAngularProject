@@ -1,9 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-/**
- * PAGE 404, affichée par la route joker `**` pour toute URL inconnue.
- */
+// Page affichée lorsqu'aucune route ne correspond
 @Component({
   selector: 'app-not-found',
   standalone: true,

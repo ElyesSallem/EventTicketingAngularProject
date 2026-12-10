@@ -3,12 +3,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { CurrencyTndPipe } from '../../pipes/currency-tnd.pipe';
 import { fullNameValidator } from '../../validators/name.validator';
 
-/**
- * FORMULAIRE DE RÉSERVATION (formulaire réactif).
- * Validateurs intégrés : required, minLength, email, pattern.
- * Validateur personnalisé : fullNameValidator (prénom + nom).
- * Il n'envoie rien au serveur : il émet les coordonnées au parent (bookingSubmitted).
- */
+// Formulaire réactif de réservation
 @Component({
   selector: 'app-booking-form',
   standalone: true,
@@ -16,15 +11,20 @@ import { fullNameValidator } from '../../validators/name.validator';
   templateUrl: './booking-form.component.html'
 })
 export class BookingFormComponent {
+  // Places sélectionnées
   @Input() selectedSeats: string[] = [];
+  // Prix unitaire d'une place
   @Input() pricePerSeat = 0;
+  // Indique si l'envoi est en cours
   @Input() submitting = false;
+  // Événement émis à la soumission valide
   @Output() bookingSubmitted = new EventEmitter<{ name: string; email: string; phone: string }>();
 
+  // Groupe de contrôles du formulaire
   form: FormGroup;
 
+  // Initialise le formulaire et ses validateurs
   constructor(private fb: FormBuilder) {
-    // Formulaire réactif : chaque champ a sa valeur initiale et ses validateurs.
     this.form = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3), fullNameValidator]],
       email: ['', [Validators.required, Validators.email]],
@@ -32,13 +32,13 @@ export class BookingFormComponent {
     });
   }
 
-  /** Un champ est affiché en erreur seulement s'il est invalide ET déjà touché. */
+  // Indique si un champ est invalide et déjà touché
   isInvalid(name: string): boolean {
     const control = this.form.get(name);
     return !!control && control.invalid && control.touched;
   }
 
-  /** Message d'erreur du champ, choisi selon le validateur qui a échoué. */
+  // Retourne le message d'erreur adapté au champ
   errorFor(name: string): string {
     const errors = this.form.get(name)?.errors;
     if (!errors) return '';
@@ -52,11 +52,12 @@ export class BookingFormComponent {
     return 'Valeur invalide.';
   }
 
+  // Calcule le prix total de la réservation
   get totalPrice(): number {
     return this.selectedSeats.length * this.pricePerSeat;
   }
 
-  /** Envoi : si c'est invalide, on affiche toutes les erreurs ; sinon on émet les données au parent. */
+  // Valide le formulaire puis émet les données au parent
   onSubmit(): void {
     if (this.form.invalid || this.selectedSeats.length === 0) {
       this.form.markAllAsTouched();

@@ -10,17 +10,13 @@ import { TicketModalComponent } from '../ticket-modal/ticket-modal.component';
 import { ConfettiComponent } from '../confetti/confetti.component';
 import { FilterHeaderComponent, matchesEventFilter } from '../filter-header/filter-header.component';
 
-/** Un billet affiché = la réservation + l'événement correspondant. */
+// Associe une réservation à son événement
 interface TicketView {
   reservation: Reservation;
   event: EventItem;
 }
 
-/**
- * PAGE « MES BILLETS » (/my-tickets), chargée en lazy loading.
- * Liste les réservations, permet de les filtrer, d'ouvrir l'e-billet et d'annuler.
- * Met à jour le compteur de la barre de navigation via BookingService.
- */
+// Page affichant les billets réservés
 @Component({
   selector: 'app-my-tickets',
   standalone: true,
@@ -28,22 +24,32 @@ interface TicketView {
   templateUrl: './my-tickets.component.html'
 })
 export class MyTicketsComponent implements OnInit {
+  // Liste des billets chargés
   tickets = signal<TicketView[]>([]);
+  // Texte de recherche
   searchTerm = signal('');
+  // Catégorie sélectionnée
   selectedCategory = signal('Tous');
+  // État de chargement
   loading = signal(true);
+  // Billet ouvert dans la modale
   openTicket = signal<TicketView | null>(null);
+  // Active le message de félicitations
   celebrate = signal(false);
+  // Active l'animation de confettis
   confetti = signal(false);
 
+  // Billets filtrés selon la recherche et la catégorie
   filteredTickets = computed(() =>
     this.tickets().filter((t) => matchesEventFilter(t.event, this.selectedCategory(), this.searchTerm()))
   );
 
+  // Nombre total de places des billets filtrés
   totalSeats = computed(() =>
     this.filteredTickets().reduce((sum, t) => sum + t.reservation.seats.length, 0)
   );
 
+  // Injecte les services, la route et le routeur
   constructor(
     private eventService: EventService,
     private bookingService: BookingService,
@@ -51,20 +57,23 @@ export class MyTicketsComponent implements OnInit {
     private router: Router
   ) {}
 
+  // Ouvre la modale d'un billet
   showTicket(ticket: TicketView): void {
     this.openTicket.set(ticket);
   }
 
+  // Ferme la modale du billet
   closeTicket(): void {
     this.openTicket.set(null);
     this.celebrate.set(false);
   }
 
+  // Charge les réservations au démarrage
   ngOnInit(): void {
     this.loadReservations();
   }
 
-  /** forkJoin : réservations et événements sont chargés EN PARALLÈLE, puis associés. */
+  // Charge les réservations et les événements en parallèle
   loadReservations(): void {
     forkJoin({
       reservations: this.eventService.getReservations(),
@@ -87,13 +96,7 @@ export class MyTicketsComponent implements OnInit {
     });
   }
 
-  /**
-   * Annule une réservation ET libère ses places :
-   * 1. DELETE /reservations/:id supprime la réservation ;
-   * 2. GET /events/:id relit l'événement (ses places ont pu changer entre-temps) ;
-   * 3. PATCH /events/:id retire les places annulées de `bookedSeats`.
-   * Les trois requêtes sont enchaînées avec `switchMap` : chacune attend la précédente.
-   */
+  // Supprime la réservation et libère ses places
   cancelReservation(id: string): void {
     const ticket = this.tickets().find((t) => t.reservation.id === id);
     if (!ticket) return;
@@ -110,7 +113,6 @@ export class MyTicketsComponent implements OnInit {
                 event.bookedSeats.filter((seat) => !seats.includes(seat))
               )
             ),
-            // Si l'événement n'existe plus, la réservation reste quand même supprimée.
             catchError(() => of(null))
           )
         )
@@ -121,12 +123,11 @@ export class MyTicketsComponent implements OnInit {
           this.tickets.set(updated);
           this.bookingService.setReservationCount(updated.length);
         },
-        // Si la suppression elle-même échoue, le billet reste affiché.
         error: () => {}
       });
   }
 
-  /** Après une réservation, la page détail redirige ici avec ?nouveau=<id> : on ouvre ce billet avec des confettis. */
+  // Ouvre automatiquement le nouveau billet avec confettis
   private celebrateNewBooking(tickets: TicketView[]): void {
     const newId = this.route.snapshot.queryParamMap.get('nouveau');
     if (!newId) return;
@@ -140,7 +141,7 @@ export class MyTicketsComponent implements OnInit {
     this.router.navigate([], { queryParams: {}, replaceUrl: true });
   }
 
-  /** Si l'événement a été supprimé de l'API, on reconstruit une fiche minimale depuis la réservation. */
+  // Construit un événement minimal si l'original est introuvable
   private buildFallbackEvent(res: Reservation): EventItem {
     return {
       id: res.eventId,

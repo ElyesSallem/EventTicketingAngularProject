@@ -14,11 +14,7 @@ import { downloadIcs, shareEvent } from '../../utils/calendar';
 import { SeatMapComponent } from '../seat-map/seat-map.component';
 import { BookingFormComponent } from '../booking-form/booking-form.component';
 
-/**
- * PAGE DÉTAIL D'UN ÉVÉNEMENT (/events/:id), chargée en lazy loading.
- * Composant « parent » de la réservation : il reçoit les événements du plan de
- * salle (seatToggled) et du formulaire (bookingSubmitted) et fait les requêtes HTTP.
- */
+// Page détail d'un événement et réservation de places
 @Component({
   selector: 'app-event-detail',
   standalone: true,
@@ -26,11 +22,16 @@ import { BookingFormComponent } from '../booking-form/booking-form.component';
   templateUrl: './event-detail.component.html'
 })
 export class EventDetailComponent implements OnInit, OnDestroy {
+  // Événement affiché
   event = signal<EventItem | null>(null);
+  // État de chargement
   loading = signal(true);
+  // État d'envoi de la réservation
   submitting = signal(false);
+  // Libellé du bouton de partage
   shareLabel = signal('Partager');
 
+  // Injecte la route, le routeur et les services
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -39,11 +40,12 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     public favorites: FavoritesService
   ) {}
 
+  // Télécharge l'événement au format calendrier .ics
   addToCalendar(ev: EventItem): void {
     downloadIcs(ev);
   }
 
-  /** Partage natif, ou copie du lien : le bouton affiche alors « Lien copié ! » 2 secondes. */
+  // Partage l'événement ou copie son lien
   async share(ev: EventItem): Promise<void> {
     const result = await shareEvent(ev);
     if (result === 'copied') {
@@ -52,30 +54,25 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  // Récupère l'événement chargé par le resolver
   ngOnInit(): void {
-    // Les données ont déjà été chargées par le resolver (voir app.routes.ts).
-    // On s'abonne à `data` pour suivre aussi un passage direct d'un événement à un autre.
     this.route.data.subscribe((data) => {
       this.event.set(data['event'] ?? null);
       this.loading.set(false);
     });
   }
 
-  /** En quittant la page, on vide la sélection pour ne pas la retrouver sur un autre événement. */
+  // Vide les places sélectionnées à la sortie de la page
   ngOnDestroy(): void {
     this.bookingService.clearSeats();
   }
 
+  // Bascule la sélection d'une place
   onSeatToggled(seat: string): void {
     this.bookingService.toggleSeat(seat);
   }
 
-  /**
-   * Réservation, avec deux requêtes enchaînées par switchMap :
-   * 1. POST /reservations crée la réservation ;
-   * 2. PATCH /events/:id ajoute les places aux places vendues.
-   * Puis on va sur « Mes billets » avec ?nouveau=<id> pour fêter la réservation.
-   */
+  // Crée la réservation, met à jour les places puis redirige vers Mes billets
   onBookingSubmitted(customer: { name: string; email: string; phone: string }): void {
     const currentEvent = this.event();
     if (!currentEvent) return;

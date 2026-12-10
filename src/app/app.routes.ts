@@ -2,15 +2,7 @@ import { Routes } from '@angular/router';
 import { EventListComponent } from './components/event-list/event-list.component';
 import { eventResolver } from './services/event.resolver';
 
-/**
- * Les routes de l'application.
- *
- * - La page d'accueil (/events) est chargée tout de suite : c'est la première vue.
- * - Les autres pages sont en LAZY LOADING avec `loadComponent` : leur code
- *   n'est téléchargé qu'à la première visite, ce qui allège le démarrage.
- * - La page détail utilise un RESOLVER qui charge l'événement avant l'affichage.
- * - La route joker `**` doit rester en dernier : elle attrape les URL inconnues.
- */
+// Définition des routes de l'application
 export const routes: Routes = [
   { path: '', redirectTo: '/events', pathMatch: 'full' },
   { path: 'events', component: EventListComponent, title: 'EventTicket · Événements' },
