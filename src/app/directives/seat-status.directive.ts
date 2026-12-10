@@ -1,41 +1,28 @@
 import { Directive, ElementRef, Input, OnChanges, Renderer2 } from '@angular/core';
 
+type SeatStatus = 'available' | 'selected' | 'booked';
+
+const STATUS_CLASSES: Record<SeatStatus, string[]> = {
+  available: ['bg-white', 'text-navy-600', 'border-navy-200', 'hover:border-brand-500', 'hover:text-brand-600', 'hover:-translate-y-0.5'],
+  selected: ['bg-brand-600', 'text-white', 'border-brand-600', 'shadow-glow', '-translate-y-0.5'],
+  booked: ['bg-navy-100', 'text-navy-300', 'border-navy-100', 'cursor-not-allowed']
+};
+
+const ALL_CLASSES = Array.from(new Set(Object.values(STATUS_CLASSES).flat()));
+
 @Directive({
   selector: '[appSeatStatus]',
   standalone: true
 })
 export class SeatStatusDirective implements OnChanges {
-  @Input() appSeatStatus: 'available' | 'selected' | 'booked' = 'available';
+  @Input() appSeatStatus: SeatStatus = 'available';
 
   constructor(private el: ElementRef, private renderer: Renderer2) {}
 
   ngOnChanges(): void {
     const nativeEl = this.el.nativeElement;
-    this.renderer.removeClass(nativeEl, 'bg-emerald-100');
-    this.renderer.removeClass(nativeEl, 'text-emerald-800');
-    this.renderer.removeClass(nativeEl, 'border-emerald-300');
-    this.renderer.removeClass(nativeEl, 'bg-indigo-600');
-    this.renderer.removeClass(nativeEl, 'text-white');
-    this.renderer.removeClass(nativeEl, 'border-indigo-700');
-    this.renderer.removeClass(nativeEl, 'bg-slate-200');
-    this.renderer.removeClass(nativeEl, 'text-slate-400');
-    this.renderer.removeClass(nativeEl, 'cursor-not-allowed');
-
-    if (this.appSeatStatus === 'booked') {
-      this.renderer.addClass(nativeEl, 'bg-slate-200');
-      this.renderer.addClass(nativeEl, 'text-slate-400');
-      this.renderer.addClass(nativeEl, 'cursor-not-allowed');
-      this.renderer.setProperty(nativeEl, 'disabled', true);
-    } else if (this.appSeatStatus === 'selected') {
-      this.renderer.addClass(nativeEl, 'bg-indigo-600');
-      this.renderer.addClass(nativeEl, 'text-white');
-      this.renderer.addClass(nativeEl, 'border-indigo-700');
-      this.renderer.setProperty(nativeEl, 'disabled', false);
-    } else {
-      this.renderer.addClass(nativeEl, 'bg-emerald-100');
-      this.renderer.addClass(nativeEl, 'text-emerald-800');
-      this.renderer.addClass(nativeEl, 'border-emerald-300');
-      this.renderer.setProperty(nativeEl, 'disabled', false);
-    }
+    ALL_CLASSES.forEach((cls) => this.renderer.removeClass(nativeEl, cls));
+    STATUS_CLASSES[this.appSeatStatus].forEach((cls) => this.renderer.addClass(nativeEl, cls));
+    this.renderer.setProperty(nativeEl, 'disabled', this.appSeatStatus === 'booked');
   }
 }

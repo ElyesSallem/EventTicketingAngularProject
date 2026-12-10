@@ -1,32 +1,50 @@
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { switchMap } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 import { EventItem } from '../../models/event.model';
 import { Reservation } from '../../models/reservation.model';
 import { EventService } from '../../services/event.service';
 import { BookingService } from '../../services/booking.service';
 import { CurrencyTndPipe } from '../../pipes/currency-tnd.pipe';
+import { DaysUntilPipe } from '../../pipes/days-until.pipe';
+import { FavoritesService } from '../../services/favorites.service';
+import { CountdownComponent } from '../countdown/countdown.component';
+import { downloadIcs, shareEvent } from '../../utils/calendar';
 import { SeatMapComponent } from '../seat-map/seat-map.component';
 import { BookingFormComponent } from '../booking-form/booking-form.component';
 
 @Component({
   selector: 'app-event-detail',
   standalone: true,
-  imports: [DatePipe, RouterLink, CurrencyTndPipe, SeatMapComponent, BookingFormComponent],
+  imports: [DatePipe, RouterLink, CurrencyTndPipe, DaysUntilPipe, CountdownComponent, SeatMapComponent, BookingFormComponent],
   templateUrl: './event-detail.component.html'
 })
 export class EventDetailComponent implements OnInit, OnDestroy {
   event = signal<EventItem | null>(null);
   loading = signal(true);
   submitting = signal(false);
+  shareLabel = signal('Partager');
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private eventService: EventService,
-    public bookingService: BookingService
+    public bookingService: BookingService,
+    public favorites: FavoritesService
   ) {}
+
+  addToCalendar(ev: EventItem): void {
+    downloadIcs(ev);
+  }
+
+  async share(ev: EventItem): Promise<void> {
+    const result = await shareEvent(ev);
+    if (result === 'copied') {
+      this.shareLabel.set('Lien copié !');
+      setTimeout(() => this.shareLabel.set('Partager'), 2000);
+    }
+  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -72,12 +90,16 @@ export class EventDetailComponent implements OnInit, OnDestroy {
 
     this.eventService
       .createReservation(reservation)
-      .pipe(switchMap(() => this.eventService.updateEventSeats(currentEvent.id, updatedBookedSeats)))
+      .pipe(
+        switchMap((created) =>
+          this.eventService.updateEventSeats(currentEvent.id, updatedBookedSeats).pipe(map(() => created))
+        )
+      )
       .subscribe({
-        next: () => {
+        next: (created) => {
           this.bookingService.clearSeats();
           this.submitting.set(false);
-          this.router.navigate(['/my-tickets']);
+          this.router.navigate(['/my-tickets'], { queryParams: { nouveau: created.id } });
         },
         error: () => {
           this.submitting.set(false);

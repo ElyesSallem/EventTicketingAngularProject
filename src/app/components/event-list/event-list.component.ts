@@ -1,28 +1,74 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { EventItem } from '../../models/event.model';
 import { EventService } from '../../services/event.service';
+import { FavoritesService } from '../../services/favorites.service';
+import { CurrencyTndPipe } from '../../pipes/currency-tnd.pipe';
 import { EventCardComponent } from '../event-card/event-card.component';
+import { CountdownComponent } from '../countdown/countdown.component';
 import { FilterHeaderComponent, matchesEventFilter } from '../filter-header/filter-header.component';
+
+export type SortKey = 'date' | 'price-asc' | 'price-desc' | 'popular';
+
+export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: 'date', label: 'Date la plus proche' },
+  { value: 'popular', label: 'Les plus populaires' },
+  { value: 'price-asc', label: 'Prix croissant' },
+  { value: 'price-desc', label: 'Prix décroissant' }
+];
+
+const fillRate = (ev: EventItem) => (ev.totalSeats ? ev.bookedSeats.length / ev.totalSeats : 0);
 
 @Component({
   selector: 'app-event-list',
   standalone: true,
-  imports: [EventCardComponent, FilterHeaderComponent],
+  imports: [DatePipe, CurrencyTndPipe, EventCardComponent, CountdownComponent, FilterHeaderComponent],
   templateUrl: './event-list.component.html'
 })
 export class EventListComponent implements OnInit {
   events = signal<EventItem[]>([]);
   searchTerm = signal('');
   selectedCategory = signal('Tous');
+  sortKey = signal<SortKey>('date');
+  favoritesOnly = signal(false);
   loading = signal(true);
   error = signal('');
 
-  filteredEvents = computed(() =>
-    this.events().filter((ev) => matchesEventFilter(ev, this.selectedCategory(), this.searchTerm()))
-  );
+  readonly sortOptions = SORT_OPTIONS;
 
-  constructor(private eventService: EventService, private router: Router) {}
+  filteredEvents = computed(() => {
+    const favs = this.favorites.ids();
+    const list = this.events().filter(
+      (ev) =>
+        matchesEventFilter(ev, this.selectedCategory(), this.searchTerm()) &&
+        (!this.favoritesOnly() || favs.includes(ev.id))
+    );
+    const sorters: Record<SortKey, (a: EventItem, b: EventItem) => number> = {
+      date: (a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`),
+      popular: (a, b) => fillRate(b) - fillRate(a),
+      'price-asc': (a, b) => a.price - b.price,
+      'price-desc': (a, b) => b.price - a.price
+    };
+    return [...list].sort(sorters[this.sortKey()]);
+  });
+
+  /** The next upcoming event, shown in the spotlight banner when no filter is active. */
+  spotlight = computed(() => {
+    if (this.searchTerm() || this.selectedCategory() !== 'Tous' || this.favoritesOnly()) return null;
+    const now = Date.now();
+    return (
+      [...this.events()]
+        .filter((ev) => new Date(`${ev.date}T${ev.time || '00:00'}:00`).getTime() > now)
+        .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0] ?? null
+    );
+  });
+
+  constructor(
+    private eventService: EventService,
+    private router: Router,
+    public favorites: FavoritesService
+  ) {}
 
   ngOnInit(): void {
     this.eventService.getEvents().subscribe({
@@ -35,6 +81,10 @@ export class EventListComponent implements OnInit {
         this.loading.set(false);
       }
     });
+  }
+
+  onSortChange(value: string): void {
+    this.sortKey.set(value as SortKey);
   }
 
   goToEvent(id: string): void {

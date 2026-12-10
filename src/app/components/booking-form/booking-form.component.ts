@@ -24,6 +24,11 @@ export class BookingFormComponent {
     });
   }
 
+  isInvalid(name: string): boolean {
+    const control = this.form.get(name);
+    return !!control && control.invalid && control.touched;
+  }
+
   get totalPrice(): number {
     return this.selectedSeats.length * this.pricePerSeat;
   }

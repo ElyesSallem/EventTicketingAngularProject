@@ -1,62 +1,136 @@
-<div class="group bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col">
-  <div class="relative h-48 bg-slate-200 overflow-hidden">
+<article
+  class="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-navy-100 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+>
+  <!-- Media -->
+  <div class="relative aspect-[16/10] overflow-hidden bg-navy-100">
     <img
       [src]="event.image"
       [alt]="event.title"
-      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+      loading="lazy"
+      class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
     />
-    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
-    <span class="absolute top-3 left-3 bg-indigo-600/95 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
-      {{ event.category }}
-    </span>
-    <span class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-sm text-white text-xs font-medium px-3 py-1 rounded-full">
-      {{ event.date | daysUntil }}
-    </span>
-    <span class="absolute bottom-3 left-3 text-white text-xs font-medium">
-      {{ event.date | date: 'dd MMM yyyy' }} &bull; {{ event.time }}
-    </span>
+    <div class="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-navy-950/10 to-transparent"></div>
+
+    <div class="absolute left-4 top-4 flex flex-wrap gap-1.5">
+      <span class="rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-navy-900 shadow-sm backdrop-blur">
+        {{ event.category }}
+      </span>
+      <span class="rounded-full bg-navy-950/60 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
+        {{ event.date | daysUntil }}
+      </span>
+    </div>
+
+    @if (!reservation) {
+      <button
+        type="button"
+        (click)="toggleFavorite($event)"
+        [attr.aria-pressed]="isFavorite"
+        [attr.aria-label]="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+        [class]="isFavorite ? 'bg-rose-500 text-white scale-110' : 'bg-white/90 text-navy-700 hover:text-rose-500'"
+        class="absolute right-4 top-4 grid h-9 w-9 cursor-pointer place-items-center rounded-full shadow-md backdrop-blur transition-all duration-200 active:scale-90"
+      >
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" [attr.fill]="isFavorite ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z" />
+        </svg>
+      </button>
+    }
+
+    @if (!reservation && soldPercent >= 70 && availableSeats > 0) {
+      <span class="absolute bottom-4 right-4 inline-flex items-center gap-1 rounded-full bg-accent-400 px-2.5 py-1 text-[11px] font-bold text-navy-950 shadow">
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2s1 3.5-1.5 6.5S8 13 8 15.5a4 4 0 0 0 8 0c0-1.2-.5-2.3-1-3 2.5.8 4 3.2 4 5.5a7 7 0 0 1-14 0C5 11 13.5 8 13.5 2Z" /></svg>
+        Populaire
+      </span>
+    }
+
+    <!-- Date tile -->
+    <div class="absolute bottom-4 left-4 flex items-center gap-3 text-white">
+      <div class="grid h-14 w-14 place-items-center rounded-2xl bg-white text-center text-navy-900 shadow-lg">
+        <div class="leading-none">
+          <div class="font-display text-xl font-bold">{{ event.date | date: 'dd' }}</div>
+          <div class="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-600">{{ event.date | date: 'MMM' }}</div>
+        </div>
+      </div>
+      @if (event.time) {
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          {{ event.time }}
+        </span>
+      }
+    </div>
   </div>
 
-  <div class="p-5 flex-1 flex flex-col justify-between">
-    <div>
-      <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-1">
-        {{ event.title }}
-      </h3>
-      <p class="text-sm text-slate-500 mb-3">{{ event.venue }}</p>
+  <!-- Body -->
+  <div class="flex flex-1 flex-col p-5">
+    <h3 class="text-lg font-semibold leading-snug text-navy-900 transition-colors group-hover:text-brand-600">
+      {{ event.title }}
+    </h3>
+    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-navy-500">
+      <svg class="h-4 w-4 shrink-0 text-navy-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+      <span class="truncate">{{ event.venue }}</span>
+    </p>
 
-      @if (reservation) {
-        <div class="flex flex-wrap gap-1.5 mb-2">
+    @if (reservation) {
+      <!-- Ticket stub -->
+      <div class="relative -mx-5 mt-5 border-t-2 border-dashed border-navy-100 px-5 pt-4">
+        <span class="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-navy-50"></span>
+        <span class="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-navy-50"></span>
+        <p class="eyebrow text-navy-400">Places</p>
+        <div class="mt-2 flex flex-wrap gap-1.5">
           @for (seat of reservation.seats; track seat) {
-            <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded-md">
+            <span class="rounded-lg bg-brand-50 px-2.5 py-1 font-display text-xs font-bold text-brand-700 ring-1 ring-brand-100">
               {{ seat }}
             </span>
           }
         </div>
-        <p class="text-xs text-slate-400">
-          Réservé par {{ reservation.customerName }}
+        <p class="mt-3 text-xs text-navy-400">
+          Réservé par <span class="font-semibold text-navy-700">{{ reservation.customerName }}</span>
         </p>
-      }
-    </div>
+      </div>
+    } @else {
+      <!-- Availability -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold" [class]="availableSeats <= 5 ? 'text-accent-500' : 'text-navy-500'">
+            @if (availableSeats === 0) { Complet } @else if (availableSeats <= 5) { Plus que {{ availableSeats }} places ! } @else { {{ availableSeats }} places disponibles }
+          </span>
+          <span class="text-navy-400">{{ soldPercent }}% vendu</span>
+        </div>
+        <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-navy-100">
+          <div class="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700 transition-all" [style.width.%]="soldPercent"></div>
+        </div>
+      </div>
+    }
 
-    <div class="flex items-center justify-between pt-4 mt-3 border-t border-slate-100">
+    <div class="mt-auto flex items-end justify-between gap-3 pt-5">
       <div>
-        <span class="text-xl font-extrabold text-indigo-600">
+        <p class="eyebrow text-navy-400">{{ reservation ? 'Total payé' : 'À partir de' }}</p>
+        <p class="font-display text-2xl font-bold text-navy-900">
           {{ (reservation ? reservation.totalPrice : event.price) | currencyTnd }}
-        </span>
-        <p class="text-xs text-slate-400 mt-0.5">
-          {{ reservation ? reservation.seats.length + ' place(s) réservée(s)' : availableSeats + ' places disponibles' }}
         </p>
       </div>
 
-      <button
-        (click)="reservation ? onCancel() : onBook()"
-        [class]="reservation
-          ? 'bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200'
-          : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'"
-        class="text-sm font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer"
-      >
-        {{ reservation ? 'Annuler' : 'Réserver' }}
-      </button>
+      @if (reservation) {
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="onCancel()"
+            aria-label="Annuler la réservation"
+            title="Annuler la réservation"
+            class="grid h-10 w-10 cursor-pointer place-items-center rounded-xl border border-navy-200 bg-white text-navy-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
+          </button>
+          <button type="button" (click)="viewTicket.emit()" class="btn-primary">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></svg>
+            Mon e-billet
+          </button>
+        </div>
+      } @else {
+        <button type="button" (click)="onBook()" class="btn-primary" [disabled]="availableSeats === 0">
+          Réserver
+          <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      }
     </div>
   </div>
-</div>
+</article>

@@ -1,0 +1,38 @@
+import { Injectable, computed, effect, signal } from '@angular/core';
+
+const STORAGE_KEY = 'eventticket.favorites';
+
+/** Keeps the user's favourite events in localStorage. */
+@Injectable({ providedIn: 'root' })
+export class FavoritesService {
+  readonly ids = signal<string[]>(this.load());
+  readonly count = computed(() => this.ids().length);
+
+  constructor() {
+    effect(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.ids()));
+      } catch {
+        /* storage unavailable (private mode) — keep in memory only */
+      }
+    });
+  }
+
+  has(id: string): boolean {
+    return this.ids().includes(id);
+  }
+
+  toggle(id: string): void {
+    this.ids.update((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  }
+
+  private load(): string[] {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+}

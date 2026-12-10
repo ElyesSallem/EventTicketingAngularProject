@@ -1,41 +1,61 @@
-<div class="max-w-6xl mx-auto px-4 py-8">
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
   <app-filter-header
     badge="Espace personnel"
     title="Mes Billets"
-    subtitle="Retrouvez toutes vos réservations confirmées et gérez vos places."
+    subtitle="Retrouvez toutes vos réservations confirmées et gérez vos places en un instant."
     searchPlaceholder="Rechercher un billet..."
     [(searchTerm)]="searchTerm"
     [(selectedCategory)]="selectedCategory"
   />
 
   @if (loading()) {
-    <div class="text-center text-slate-500 py-16">
-      <div class="inline-block w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
-      <p class="text-sm">Chargement de vos réservations...</p>
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="h-[26rem] animate-pulse rounded-3xl bg-navy-100"></div>
+      }
     </div>
   } @else if (tickets().length === 0) {
-    <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center shadow-sm">
-      <p class="text-slate-500 mb-5">Vous n'avez aucune réservation pour le moment.</p>
-      <a
-        routerLink="/events"
-        class="inline-block bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition"
-      >
-        Découvrir les événements
-      </a>
+    <div class="card px-6 py-16 text-center">
+      <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand-50">
+        <img src="logo-mark.png" alt="" class="h-11 w-11" />
+      </div>
+      <p class="mt-5 font-display text-xl font-semibold text-navy-900">Aucun billet pour le moment</p>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-navy-500">
+        Vos réservations apparaîtront ici. Trouvez un événement qui vous plaît et réservez vos places.
+      </p>
+      <a routerLink="/events" class="btn-primary mt-7">Découvrir les événements</a>
     </div>
   } @else if (filteredTickets().length === 0) {
-    <div class="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500">
-      Aucun billet ne correspond à votre recherche.
+    <div class="card px-6 py-16 text-center">
+      <p class="font-display text-lg font-semibold text-navy-900">Aucun résultat</p>
+      <p class="mt-1 text-sm text-navy-500">Aucun billet ne correspond à votre recherche.</p>
     </div>
   } @else {
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      @for (ticket of filteredTickets(); track ticket.reservation.id) {
-        <app-event-card
-          [event]="ticket.event"
-          [reservation]="ticket.reservation"
-          (cancelTicket)="cancelReservation($event)"
-        />
+    <div class="mb-6">
+      <h2 class="text-2xl font-semibold text-navy-900">Vos réservations</h2>
+      <p class="mt-1 text-sm text-navy-500">
+        {{ filteredTickets().length }} billet{{ filteredTickets().length > 1 ? 's' : '' }} ·
+        {{ totalSeats() }} place{{ totalSeats() > 1 ? 's' : '' }} réservée{{ totalSeats() > 1 ? 's' : '' }}
+      </p>
+    </div>
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      @for (ticket of filteredTickets(); track ticket.reservation.id; let i = $index) {
+        <div class="animate-fade-up" [style.animation-delay.ms]="i * 60">
+          <app-event-card
+            [event]="ticket.event"
+            [reservation]="ticket.reservation"
+            (cancelTicket)="cancelReservation($event)"
+            (viewTicket)="showTicket(ticket)"
+          />
+        </div>
       }
     </div>
   }
 </div>
+
+@if (openTicket(); as t) {
+  <app-ticket-modal [event]="t.event" [reservation]="t.reservation" [celebrate]="celebrate()" (closed)="closeTicket()" />
+}
+@if (confetti()) {
+  <app-confetti />
+}

@@ -1,1 +1,108 @@
 @import "tailwindcss";
+
+/* ==========================================================================
+   EventTicket design tokens
+   Palette taken from the logo: navy #021D48 and electric blue #0E6FFF.
+   ========================================================================== */
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Navy — text, surfaces, hero */
+  --color-navy-50: #f3f6fb;
+  --color-navy-100: #e4eaf4;
+  --color-navy-200: #c7d2e6;
+  --color-navy-300: #9badcd;
+  --color-navy-400: #6b80a8;
+  --color-navy-500: #475b84;
+  --color-navy-600: #2f4268;
+  --color-navy-700: #1c2e52;
+  --color-navy-800: #0f2247;
+  --color-navy-900: #021d48;
+  --color-navy-950: #010f29;
+
+  /* Brand blue — actions, highlights */
+  --color-brand-50: #eef5ff;
+  --color-brand-100: #d9e8ff;
+  --color-brand-200: #bcd7ff;
+  --color-brand-300: #8ebdff;
+  --color-brand-400: #5998ff;
+  --color-brand-500: #2f7dff;
+  --color-brand-600: #0e6fff;
+  --color-brand-700: #0757d6;
+  --color-brand-800: #0c47aa;
+  --color-brand-900: #103f86;
+
+  /* Accent — the logo star, used sparingly */
+  --color-accent-400: #ffc94d;
+  --color-accent-500: #ffb41f;
+
+  --shadow-card: 0 1px 2px rgb(2 29 72 / 0.04), 0 8px 24px -12px rgb(2 29 72 / 0.12);
+  --shadow-card-hover: 0 2px 4px rgb(2 29 72 / 0.05), 0 24px 48px -16px rgb(2 29 72 / 0.25);
+  --shadow-glow: 0 10px 30px -10px rgb(14 111 255 / 0.6);
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-navy-50 font-sans text-navy-900;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+
+  ::selection {
+    @apply bg-brand-600 text-white;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white
+      shadow-glow transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-700 active:translate-y-0
+      disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-navy-200 disabled:text-navy-400 disabled:shadow-none cursor-pointer;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-navy-200 bg-white px-4 py-2.5 text-sm font-semibold
+      text-navy-800 transition hover:border-navy-300 hover:bg-navy-50 cursor-pointer;
+  }
+
+  .card {
+    @apply rounded-3xl border border-navy-100 bg-white shadow-card;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-navy-200 bg-white px-4 py-3 text-sm text-navy-900 placeholder-navy-300
+      transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.18em];
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

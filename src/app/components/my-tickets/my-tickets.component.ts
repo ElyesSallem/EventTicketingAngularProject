@@ -1,11 +1,13 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { EventItem } from '../../models/event.model';
 import { Reservation } from '../../models/reservation.model';
 import { EventService } from '../../services/event.service';
 import { BookingService } from '../../services/booking.service';
 import { EventCardComponent } from '../event-card/event-card.component';
+import { TicketModalComponent } from '../ticket-modal/ticket-modal.component';
+import { ConfettiComponent } from '../confetti/confetti.component';
 import { FilterHeaderComponent, matchesEventFilter } from '../filter-header/filter-header.component';
 
 interface TicketView {
@@ -16,7 +18,7 @@ interface TicketView {
 @Component({
   selector: 'app-my-tickets',
   standalone: true,
-  imports: [RouterLink, EventCardComponent, FilterHeaderComponent],
+  imports: [RouterLink, EventCardComponent, FilterHeaderComponent, TicketModalComponent, ConfettiComponent],
   templateUrl: './my-tickets.component.html'
 })
 export class MyTicketsComponent implements OnInit {
@@ -24,12 +26,33 @@ export class MyTicketsComponent implements OnInit {
   searchTerm = signal('');
   selectedCategory = signal('Tous');
   loading = signal(true);
+  openTicket = signal<TicketView | null>(null);
+  celebrate = signal(false);
+  confetti = signal(false);
 
   filteredTickets = computed(() =>
     this.tickets().filter((t) => matchesEventFilter(t.event, this.selectedCategory(), this.searchTerm()))
   );
 
-  constructor(private eventService: EventService, private bookingService: BookingService) {}
+  totalSeats = computed(() =>
+    this.filteredTickets().reduce((sum, t) => sum + t.reservation.seats.length, 0)
+  );
+
+  constructor(
+    private eventService: EventService,
+    private bookingService: BookingService,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {}
+
+  showTicket(ticket: TicketView): void {
+    this.openTicket.set(ticket);
+  }
+
+  closeTicket(): void {
+    this.openTicket.set(null);
+    this.celebrate.set(false);
+  }
 
   ngOnInit(): void {
     this.loadReservations();
@@ -49,6 +72,7 @@ export class MyTicketsComponent implements OnInit {
         this.tickets.set(mapped);
         this.bookingService.setReservationCount(mapped.length);
         this.loading.set(false);
+        this.celebrateNewBooking(mapped);
       },
       error: () => {
         this.loading.set(false);
@@ -64,6 +88,20 @@ export class MyTicketsComponent implements OnInit {
         this.bookingService.setReservationCount(updated.length);
       }
     });
+  }
+
+  /** After a booking, the detail page redirects here with ?nouveau=<id>: open that ticket with confetti. */
+  private celebrateNewBooking(tickets: TicketView[]): void {
+    const newId = this.route.snapshot.queryParamMap.get('nouveau');
+    if (!newId) return;
+    const fresh = tickets.find((t) => t.reservation.id === newId);
+    if (fresh) {
+      this.celebrate.set(true);
+      this.confetti.set(true);
+      this.openTicket.set(fresh);
+      setTimeout(() => this.confetti.set(false), 4500);
+    }
+    this.router.navigate([], { queryParams: {}, replaceUrl: true });
   }
 
   private buildFallbackEvent(res: Reservation): EventItem {

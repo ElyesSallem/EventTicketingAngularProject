@@ -6,13 +6,14 @@ import { RouterLink } from '@angular/router';
   standalone: true,
   imports: [RouterLink],
   template: `
-    <div class="max-w-xl mx-auto px-4 py-20 text-center">
-      <h1 class="text-6xl font-extrabold text-indigo-600 mb-3">404</h1>
-      <p class="text-xl font-semibold text-slate-800 mb-2">Page introuvable</p>
-      <p class="text-slate-500 text-sm mb-6">L'URL demandée n'existe pas.</p>
-      <a routerLink="/events" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-indigo-700">
-        Retour à l'accueil
-      </a>
+    <div class="mx-auto max-w-xl px-4 py-24 text-center">
+      <img src="logo-mark.png" alt="" class="mx-auto h-20 w-20 opacity-90" />
+      <p class="mt-6 font-display text-7xl font-bold tracking-tight text-navy-900">
+        4<span class="text-brand-600">0</span>4
+      </p>
+      <h1 class="mt-3 text-xl font-semibold text-navy-900">Page introuvable</h1>
+      <p class="mt-2 text-sm text-navy-500">Ce billet ne mène nulle part. L'URL demandée n'existe pas.</p>
+      <a routerLink="/events" class="btn-primary mt-8">Retour aux événements</a>
     </div>
   `
 })

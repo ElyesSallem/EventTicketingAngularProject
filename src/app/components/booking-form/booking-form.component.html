@@ -1,63 +1,77 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-  <h3 class="text-lg font-bold text-slate-900">Vos coordonnées</h3>
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="card overflow-hidden" novalidate>
+  <div class="p-6 md:p-8">
+    <p class="eyebrow text-brand-600">Étape 2</p>
+    <h2 class="mt-1 text-xl font-semibold text-navy-900">Vos coordonnées</h2>
 
-  <div>
-    <label class="block text-sm font-medium text-slate-700 mb-1">Nom complet</label>
-    <input
-      type="text"
-      formControlName="name"
-      placeholder="Ex: Elyes Sallem"
-      class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-    />
-    @if (form.get('name')?.invalid && form.get('name')?.touched) {
-      <p class="text-xs text-red-600 mt-1">Le nom doit contenir au moins 3 caractères.</p>
-    }
-  </div>
+    <div class="mt-6 space-y-4">
+      <div>
+        <label for="bf-name" class="mb-1.5 block text-sm font-semibold text-navy-700">Nom complet</label>
+        <input id="bf-name" type="text" formControlName="name" placeholder="Ex : Elyes Sallem" autocomplete="name" class="field"
+          [class.!border-red-400]="isInvalid('name')" [attr.aria-invalid]="isInvalid('name')" />
+        @if (isInvalid('name')) {
+          <p class="mt-1.5 text-xs font-medium text-red-600">Le nom doit contenir au moins 3 caractères.</p>
+        }
+      </div>
 
-  <div>
-    <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
-    <input
-      type="email"
-      formControlName="email"
-      placeholder="elyes@example.com"
-      class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-    />
-    @if (form.get('email')?.invalid && form.get('email')?.touched) {
-      <p class="text-xs text-red-600 mt-1">Veuillez saisir une adresse email valide.</p>
-    }
-  </div>
+      <div>
+        <label for="bf-email" class="mb-1.5 block text-sm font-semibold text-navy-700">Email</label>
+        <input id="bf-email" type="email" formControlName="email" placeholder="vous@exemple.com" autocomplete="email" class="field"
+          [class.!border-red-400]="isInvalid('email')" [attr.aria-invalid]="isInvalid('email')" />
+        @if (isInvalid('email')) {
+          <p class="mt-1.5 text-xs font-medium text-red-600">Veuillez saisir une adresse email valide.</p>
+        }
+      </div>
 
-  <div>
-    <label class="block text-sm font-medium text-slate-700 mb-1">Téléphone (8 chiffres)</label>
-    <input
-      type="text"
-      formControlName="phone"
-      placeholder="22334455"
-      class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-    />
-    @if (form.get('phone')?.invalid && form.get('phone')?.touched) {
-      <p class="text-xs text-red-600 mt-1">Le numéro doit contenir exactement 8 chiffres.</p>
-    }
-  </div>
-
-  <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-sm space-y-1">
-    <div class="flex justify-between">
-      <span class="text-slate-600">Places sélectionnées :</span>
-      <span class="font-semibold text-slate-900">
-        {{ selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Aucune' }}
-      </span>
-    </div>
-    <div class="flex justify-between text-base font-bold text-indigo-600 pt-1 border-t border-slate-200">
-      <span>Total :</span>
-      <span>{{ totalPrice | currencyTnd }}</span>
+      <div>
+        <label for="bf-phone" class="mb-1.5 block text-sm font-semibold text-navy-700">Téléphone</label>
+        <div class="relative">
+          <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-navy-400">+216</span>
+          <input id="bf-phone" type="tel" inputmode="numeric" formControlName="phone" placeholder="22334455" maxlength="8" autocomplete="tel-national" class="field pl-16"
+            [class.!border-red-400]="isInvalid('phone')" [attr.aria-invalid]="isInvalid('phone')" />
+        </div>
+        @if (isInvalid('phone')) {
+          <p class="mt-1.5 text-xs font-medium text-red-600">Le numéro doit contenir exactement 8 chiffres.</p>
+        }
+      </div>
     </div>
   </div>
 
-  <button
-    type="submit"
-    [disabled]="form.invalid || selectedSeats.length === 0 || submitting"
-    class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg transition cursor-pointer"
-  >
-    {{ submitting ? 'Confirmation...' : 'Confirmer la réservation' }}
-  </button>
+  <!-- Summary -->
+  <div class="relative border-t-2 border-dashed border-navy-100 bg-navy-50/60 p-6 md:p-8">
+    <span class="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-navy-50"></span>
+    <span class="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-navy-50"></span>
+
+    <p class="eyebrow text-navy-400">Récapitulatif</p>
+    <div class="mt-3 flex min-h-8 flex-wrap gap-1.5">
+      @for (seat of selectedSeats; track seat) {
+        <span class="rounded-lg bg-white px-2.5 py-1 font-display text-xs font-bold text-brand-700 ring-1 ring-brand-100">{{ seat }}</span>
+      } @empty {
+        <span class="text-sm text-navy-400">Aucune place sélectionnée</span>
+      }
+    </div>
+
+    <dl class="mt-4 space-y-2 text-sm">
+      <div class="flex justify-between text-navy-500">
+        <dt>{{ selectedSeats.length }} × {{ pricePerSeat | currencyTnd }}</dt>
+        <dd>{{ totalPrice | currencyTnd }}</dd>
+      </div>
+      <div class="flex items-baseline justify-between border-t border-navy-100 pt-3">
+        <dt class="font-semibold text-navy-900">Total</dt>
+        <dd class="font-display text-2xl font-bold text-navy-900">{{ totalPrice | currencyTnd }}</dd>
+      </div>
+    </dl>
+
+    <button type="submit" [disabled]="form.invalid || selectedSeats.length === 0 || submitting" class="btn-primary mt-6 w-full py-3.5 text-base">
+      @if (submitting) {
+        <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+        Confirmation...
+      } @else {
+        Confirmer la réservation
+      }
+    </button>
+    <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-navy-400">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      Réservation sécurisée · Annulation gratuite
+    </p>
+  </div>
 </form>
